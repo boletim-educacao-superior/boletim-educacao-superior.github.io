@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-11-29T08:47:24+00:00",
- "novos_nesta_execucao": 7,
+ "ultima_execucao": "2026-11-29T14:47:26+00:00",
+ "novos_nesta_execucao": 2,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5649,
- "analisadas": 270,
+ "total_no_painel": 5651,
+ "analisadas": 282,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -27,7 +27,7 @@
    "fonte": "Google Notícias: MEC",
    "instituicao": "MEC",
    "ok": true,
-   "itens": 85
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: INEP",
@@ -39,7 +39,7 @@
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 18
+   "itens": 19
   },
   {
    "fonte": "Google Notícias: CAPES",
@@ -51,13 +51,13 @@
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 49
+   "itens": 48
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 64
+   "itens": 63
   },
   {
    "fonte": "Google Notícias: ABED",
@@ -69,13 +69,13 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 10
+   "itens": 9
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 9
+   "itens": 8
   },
   {
    "fonte": "DOU: Educação a distância",
@@ -117,7 +117,7 @@
    "fonte": "DOU: Carga horária a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22carga+hor%C3%A1ria+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22carga+hor%C3%A1ria+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: PUC Minas citada",
