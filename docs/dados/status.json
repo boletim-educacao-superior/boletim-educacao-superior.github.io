@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-11-30T08:47:22+00:00",
- "novos_nesta_execucao": 7,
+ "ultima_execucao": "2026-11-30T14:47:23+00:00",
+ "novos_nesta_execucao": 2,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5660,
- "analisadas": 335,
+ "total_no_painel": 5662,
+ "analisadas": 332,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -27,25 +27,25 @@
    "fonte": "Google Notícias: MEC",
    "instituicao": "MEC",
    "ok": true,
-   "itens": 81
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 15
+   "itens": 14
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 36
+   "itens": 16
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 16
+   "itens": 15
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -69,61 +69,61 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 9
+   "itens": 10
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 9
+   "itens": 8
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Secretaria+de+Regula%C3%A7%C3%A3o+e+Supervis%C3%A3o+da+Educa%C3%A7%C3%A3o+Superior%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Conselho+Nacional+de+Educa%C3%A7%C3%A3o%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Diretrizes+Curriculares+Nacionais%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Censo+da+Educa%C3%A7%C3%A3o+Superior%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: Carga horária a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22carga+hor%C3%A1ria+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: PUC Minas citada",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Pontif%C3%ADcia+Universidade+Cat%C3%B3lica+de+Minas+Gerais%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   }
  ]
 }
