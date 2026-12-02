@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-02T04:25:33+00:00",
- "novos_nesta_execucao": 15,
+ "ultima_execucao": "2026-12-02T08:47:24+00:00",
+ "novos_nesta_execucao": 1,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5699,
- "analisadas": 257,
+ "total_no_painel": 5700,
+ "analisadas": 307,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -27,7 +27,7 @@
    "fonte": "Google Notícias: MEC",
    "instituicao": "MEC",
    "ok": true,
-   "itens": 84
+   "itens": 85
   },
   {
    "fonte": "Google Notícias: INEP",
@@ -39,25 +39,25 @@
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 13
+   "itens": 12
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 13
+   "itens": 12
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 48
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 63
+   "itens": 62
   },
   {
    "fonte": "Google Notícias: ABED",
@@ -81,25 +81,25 @@
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Secretaria+de+Regula%C3%A7%C3%A3o+e+Supervis%C3%A3o+da+Educa%C3%A7%C3%A3o+Superior%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Conselho+Nacional+de+Educa%C3%A7%C3%A3o%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: DCNs",
@@ -117,13 +117,13 @@
    "fonte": "DOU: Carga horária a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22carga+hor%C3%A1ria+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: PUC Minas citada",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Pontif%C3%ADcia+Universidade+Cat%C3%B3lica+de+Minas+Gerais%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   }
  ]
 }
