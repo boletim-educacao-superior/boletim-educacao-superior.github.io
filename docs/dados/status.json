@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-02T14:47:25+00:00",
- "novos_nesta_execucao": 11,
+ "ultima_execucao": "2026-12-03T08:47:28+00:00",
+ "novos_nesta_execucao": 28,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5711,
- "analisadas": 271,
+ "total_no_painel": 5739,
+ "analisadas": 319,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -27,7 +27,7 @@
    "fonte": "Google Notícias: MEC",
    "instituicao": "MEC",
    "ok": true,
-   "itens": 100
+   "itens": 96
   },
   {
    "fonte": "Google Notícias: INEP",
@@ -39,25 +39,25 @@
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 13
+   "itens": 33
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 9
+   "itens": 8
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 48
+   "itens": 47
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 64
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: ABED",
@@ -69,13 +69,13 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 11
+   "itens": 10
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 10
+   "itens": 9
   },
   {
    "fonte": "DOU: Educação a distância",
@@ -93,7 +93,7 @@
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Conselho+Nacional+de+Educa%C3%A7%C3%A3o%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)"
   },
   {
    "fonte": "DOU: ENADE",
