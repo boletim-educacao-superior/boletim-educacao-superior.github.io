@@ -1,10 +1,12 @@
 {
- "ultima_execucao": "2026-12-04T14:47:23+00:00",
- "novos_nesta_execucao": 7,
- "urgentes_novos": 0,
- "alertas_enviados_por": [],
- "total_no_painel": 5778,
- "analisadas": 308,
+ "ultima_execucao": "2026-12-04T21:28:38+00:00",
+ "novos_nesta_execucao": 12,
+ "urgentes_novos": 1,
+ "alertas_enviados_por": [
+  "github"
+ ],
+ "total_no_painel": 5790,
+ "analisadas": 365,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -33,19 +35,19 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 7
+   "itens": 9
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 29
+   "itens": 32
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 7
+   "itens": 6
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -57,7 +59,7 @@
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 47
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: ABED",
@@ -69,19 +71,19 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 4
+   "itens": 5
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 7
+   "itens": 6
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
   },
   {
    "fonte": "DOU: SERES (regulação)",
@@ -99,13 +101,13 @@
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
   },
   {
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Diretrizes+Curriculares+Nacionais%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Diretrizes+Curriculares+Nacionais%22&s=do1&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
