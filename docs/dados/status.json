@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-06T08:47:20+00:00",
- "novos_nesta_execucao": 14,
+ "ultima_execucao": "2026-12-06T14:47:21+00:00",
+ "novos_nesta_execucao": 3,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5824,
- "analisadas": 380,
+ "total_no_painel": 5827,
+ "analisadas": 381,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -45,13 +45,13 @@
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 14
+   "itens": 15
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 91
+   "itens": 92
   },
   {
    "fonte": "Google Notícias: ABMES",
@@ -63,7 +63,7 @@
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 6
+   "itens": 5
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
@@ -99,7 +99,7 @@
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
   },
   {
    "fonte": "DOU: DCNs",
@@ -123,7 +123,7 @@
    "fonte": "DOU: PUC Minas citada",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Pontif%C3%ADcia+Universidade+Cat%C3%B3lica+de+Minas+Gerais%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Pontif%C3%ADcia+Universidade+Cat%C3%B3lica+de+Minas+Gerais%22&s=todos&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
   }
  ]
 }
