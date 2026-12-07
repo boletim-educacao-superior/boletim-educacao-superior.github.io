@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-07T14:47:24+00:00",
- "novos_nesta_execucao": 7,
+ "ultima_execucao": "2026-12-07T20:44:25+00:00",
+ "novos_nesta_execucao": 6,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 5837,
- "analisadas": 389,
+ "total_no_painel": 5843,
+ "analisadas": 400,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -33,25 +33,25 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 16
+   "itens": 17
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 44
+   "itens": 46
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 18
+   "itens": 19
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 96
+   "itens": 100
   },
   {
    "fonte": "Google Notícias: ABMES",
@@ -69,19 +69,19 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 4
+   "itens": 6
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 7
+   "itens": 8
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
    "ok": false,
-   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway"
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 404: Not Found"
   },
   {
    "fonte": "DOU: SERES (regulação)",
