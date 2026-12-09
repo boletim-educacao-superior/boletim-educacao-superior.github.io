@@ -4,7 +4,7 @@
 // O painel é ABERTO (pedido do Diego, 23/10/2026): qualquer pessoa vê as notícias. Entrar serve para a equipe
 // do CINEA sinalizar, marcar sem relevância ou lida, ver as áreas da equipe e (admins) administrar.
 
-const VERSAO_ACESSO = "20261209165421"; // carimbado por ferramentas/versao.py
+const VERSAO_ACESSO = "20261209171214"; // carimbado por ferramentas/versao.py
 
 /**
  * O navegador guarda cada arquivo por 10 minutos, separadamente. Se a página e os scripts vierem de
@@ -808,6 +808,8 @@ async function carregarUso() {
   catch (e) { caixa.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
 }
 
+const NOME_AVISO = { imediato: "Na hora", semanal: "Resumo da semana", especial: "Destaque avulso" };
+
 function montarUso(u) {
   if (!u.aberturas) {
     return '<p class="vazio">Nenhum acesso registrado neste período. O registro começou em 23/10/2026; os acessos aparecem aqui conforme o painel for usado.</p>';
@@ -826,6 +828,21 @@ function montarUso(u) {
     [u.noticias_abertas, "Notícias abertas", u.csv ? `${u.csv} exportação(ões) para Excel` : "cliques no título"],
     [`${pct(u.dispositivos.celular, u.aberturas)}%`, "Pelo celular", `${u.dispositivos.celular} de ${u.aberturas} acessos`],
   ];
+  const em = u.emails;
+  const blocoEmails = !em ? "" : `
+    <div class="uso-bloco">
+      <h4>Avisos por e-mail <span class="meta">cliques nos links dos e-mails enviados</span></h4>
+      ${em.enviados ? `<div class="uso-cartoes">${[
+        [em.enviados, "E-mails enviados", `${em.pessoas_receberam} pessoa(s)`],
+        [em.cliques, "Cliques", `${em.pessoas_clicaram} pessoa(s) clicaram`],
+        [`${pct(em.cliques, em.enviados)}%`, "Cliques por e-mail", "cliques ÷ e-mails enviados"],
+      ].map(([n, r, d]) => `<div class="uso-cartao"><span class="num">${esc(n)}</span><span class="rot">${esc(r)}</span><span class="det">${esc(d)}</span></div>`).join("")}</div>
+      <div class="uso-tabelas">
+        ${tabelaUso("Por tipo de aviso", ["Tipo", "Enviados", "Cliques"], em.por_tipo.map((t) => [NOME_AVISO[t.chave] || t.chave, t.enviados, t.cliques]), "Sem envios.")}
+        ${tabelaUso("Por pessoa", ["Pessoa", "Enviados", "Cliques", "Último clique"], em.pessoas.map((x) => [x.nome, x.enviados, x.cliques, x.ultimo ? dataCurta(x.ultimo) : "—"]), "Sem envios.")}
+      </div>`
+        : '<p class="carregando">Nenhum aviso enviado neste período. A contagem de e-mails e cliques começou em 09/12/2026.</p>'}
+    </div>`;
   return `
     <div class="uso-cartoes">${cartoes.map(([n, r, d]) =>
       `<div class="uso-cartao"><span class="num">${esc(n)}</span><span class="rot">${esc(r)}</span><span class="det">${esc(d)}</span></div>`).join("")}</div>
@@ -838,6 +855,7 @@ function montarUso(u) {
       <h4>Acessos por dia</h4>
       ${barrasPorDia(u.serie)}
     </div>
+    ${blocoEmails}
     <div class="uso-tabelas">
       ${tabelaUso("Quem acessou com login", ["Pessoa", "Acessos", "Último"],
         u.equipe.map((e) => [`${e.nome}${e.perfil === "usuario" ? " (usuário)" : ""}`, e.n, dataCurta(e.ultimo)]),

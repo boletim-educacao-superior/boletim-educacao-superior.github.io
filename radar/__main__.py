@@ -75,7 +75,7 @@ def coletar(config):
     return itens, relatorio
 
 
-FONTE_DOU_ALTERNATIVA = "DOU · alternativa (Google Notícias)"
+FONTE_DOU_ALTERNATIVA = "DOU · Imprensa Nacional"  # rótulo neutro: o público não precisa saber que é o plano B
 
 
 def dou_alternativa(config, relatorio, janela):

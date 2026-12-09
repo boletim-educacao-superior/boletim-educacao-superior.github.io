@@ -142,3 +142,9 @@ Ver `BACKLOG.md`. Os avisos por e-mail foram feitos em 26/10/2026; falta o domí
 - No status.json entra a fonte `DOU (alternativa)` (`ok: true`); ela não apaga o `falhando_desde` das fontes principais, então o alerta aos administradores continua valendo.
 - A volta do DOU é detectada sozinha: a coleta tenta a busca principal a cada rodada; ao dar certo, o Apps Script (`alertarFontesComFalha_`) manda o e-mail "Voltou: DOU" só aos administradores e o plano B se desliga. Depois, rodar `python -m radar --desde 2026-11-25 --so DOU` para recuperar o intervalo.
 - A faixa do painel (`mostrarAvisoFontes`) é discreta e diz se o plano B está ativo.
+
+## Cliques nos e-mails de aviso (09/12/2026)
+- `emailAviso_` marca os links: o título de cada notícia passa por `docs/r.html` (registra o clique e abre a notícia; o destino vai assinado com HMAC, o servidor só devolve a URL se a assinatura conferir) e o botão leva `?via=email&t=<tipo>&k=<chave>`, que o painel registra (`registrarCliqueEmail`, app.js) e limpa do endereço. A chave `k` é `chaveAvisos_(email)` (não expõe o e-mail). Exemplos (Meu perfil) não são marcados.
+- Planilha Acessos: `email_enviado` (um por aviso enviado, em `enviarAviso_`) e `email_clique` (ação `cliqueEmail`, sem login; o mesmo link da mesma pessoa conta uma vez a cada 10 min). `api_uso_` devolve `emails` (enviados, cliques, por tipo, por pessoa) e a aba Administrador mostra o bloco "Avisos por e-mail". Só clique é contado (pixel de "abriu" não é confiável). O rodapé do e-mail avisa que os cliques são registrados.
+- E-mails: `<style>` com media query reduz as margens no celular (classes `bo`, `bx`, `bt`). Prévia: `node acesso/teste/previa-emails.js` e o servidor `previa-emails` (porta 8792) em .claude/launch.json.
+- Faixa de DOU fora do ar e o quadro "Situação das fontes" são só para administradores (`so-admin`); os itens do plano B aparecem para todos como "DOU · Imprensa Nacional".

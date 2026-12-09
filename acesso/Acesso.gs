@@ -725,6 +725,57 @@ function evento_(p) {
   return true;
 }
 
+// ---- Cliques nos e-mails de aviso (09/12/2026) ------------------------------------------------------------------------
+// Cada aviso leva links marcados: o botão "Ver tudo no Boletim" (?via=email) e o título de cada notícia (r.html, que
+// registra o clique e só então abre a notícia). A marca é a chave de avisos da pessoa (HMAC do e-mail, a mesma do link
+// "parar de receber"), então não expõe o e-mail. O destino da notícia vai assinado (HMAC): ninguém usa o r.html para
+// redirecionar para outro lugar. Contamos só o clique (pixel de "abriu" não é confiável). Cada e-mail enviado também
+// entra na planilha (tipo email_enviado), para dar a taxa de clique.
+
+const LIMITE_CLIQUE_MIN = 120;  // cliques por minuto no total (contra abuso)
+
+function assinaturaLink_(url) { return hmac_('clique|' + url).slice(0, 24); }
+
+/** Link de uma notícia do aviso, passando por r.html. */
+function linkNoticiaEmail_(url, tipo, email) {
+  return ENDERECO_PAINEL + 'r.html?u=' + encodeURIComponent(url) + '&s=' + assinaturaLink_(url) +
+    '&t=' + encodeURIComponent(tipo) + '&k=' + chaveAvisos_(email);
+}
+/** Link do painel nos avisos, marcado como vindo do e-mail. */
+function linkPainelEmail_(tipo, email) {
+  return ENDERECO_PAINEL + '?via=email&t=' + encodeURIComponent(tipo) + '&k=' + chaveAvisos_(email);
+}
+
+function pessoaDaChave_(ss, k) {
+  k = String(k || '');
+  if (!/^[A-Za-z0-9_-]{32}$/.test(k)) return null;
+  const achada = lerAba_(ss, 'Equipe').linhas.filter(function (p) { return chaveAvisos_(p.email.toLowerCase()) === k; })[0];
+  return achada ? achada.email.toLowerCase() : null;
+}
+
+/** Registra o clique. Com "u" (notícia), confere a assinatura e devolve o endereço para a página abrir. */
+function cliqueEmail_(p) {
+  const tipo = ['imediato', 'semanal', 'especial'].indexOf(p.t) >= 0 ? p.t : 'imediato';
+  let url = '';
+  if (p.u) {
+    url = String(p.u);
+    if (!/^https?:\/\//i.test(url) || assinaturaLink_(url) !== String(p.s || '')) throw falha_('Link inválido.');
+  }
+  const cache = CacheService.getScriptCache();
+  const kM = 'clq-min:' + Math.floor(Date.now() / 60000), nM = parseInt(cache.get(kM), 10) || 0;
+  if (nM < LIMITE_CLIQUE_MIN) {
+    cache.put(kM, String(nM + 1), 120);
+    const ss = planilha_(), email = pessoaDaChave_(ss, p.k);
+    const dedup = 'clq:' + String(p.k || '') + '|' + (url || 'painel');
+    if (email && !cache.get(dedup)) {  // o mesmo link da mesma pessoa conta uma vez a cada 10 minutos
+      cache.put(dedup, '1', 10 * 60);
+      lerAba_(ss, 'Acessos').sh.appendRow(linha_([agora_(), '', email, 'email_clique',
+        (tipo + '|' + (url ? 'noticia' : 'painel')).slice(0, 140), p.dispositivo === 'celular' ? 'celular' : 'computador']));
+    }
+  }
+  return { url: url };
+}
+
 /**
  * Relatório de uso para os administradores (página Administrador): visitas por dia e por hora da semana,
  * equipe x público, quem da equipe usa, o que é mais aberto e buscado. Agregado aqui, para não mandar linhas cruas.
@@ -789,9 +840,29 @@ function api_uso_(ss, dias) {
     total_usuarios: pessoas.filter(function (p) { return p.perfil === 'usuario'; }).length,
     visitantes: Object.keys(visitantes).length, visitantes_publico: Object.keys(visitantes).length - Object.keys(visitantesEquipe).length,
     pessoas_equipe: Object.keys(equipe).length - Object.keys(pessoasUsuarios).length, noticias_abertas: noticiasAbertas, csv: csv, dispositivos: disp,
-    calor: calor, serie: serie, equipe: top(equipe, 50), visoes: top(visoes, 10), instituicoes: top(instituicoes, 10),
+    emails: resumoEmails_(linhas, nomes), calor: calor, serie: serie, equipe: top(equipe, 50), visoes: top(visoes, 10), instituicoes: top(instituicoes, 10),
     noticias: top(noticias, 10), buscas: top(buscas, 10)
   };
+}
+
+/** Avisos por e-mail no período: enviados x cliques, por tipo de aviso e por pessoa. */
+function resumoEmails_(linhas, nomes) {
+  const porTipo = {}, porPessoa = {};
+  let enviados = 0, cliques = 0;
+  const tipo = function (t) { return porTipo[t] || (porTipo[t] = { chave: t, enviados: 0, cliques: 0 }); };
+  const pessoa = function (e) { return porPessoa[e] || (porPessoa[e] = { email: e, nome: nomes[e] || e, enviados: 0, cliques: 0, ultimo: '' }); };
+  linhas.forEach(function (r) {
+    if (r.tipo === 'email_enviado') { enviados++; tipo(r.detalhe || 'imediato').enviados++; pessoa(r.email).enviados++; }
+    else if (r.tipo === 'email_clique') {
+      cliques++; tipo((r.detalhe || '').split('|')[0] || 'imediato').cliques++;
+      const x = pessoa(r.email); x.cliques++; if (r.quando > x.ultimo) x.ultimo = r.quando;
+    }
+  });
+  const todas = Object.keys(porPessoa).map(function (k) { return porPessoa[k]; })
+    .sort(function (a, b) { return b.cliques - a.cliques || b.enviados - a.enviados; });
+  return { enviados: enviados, cliques: cliques, pessoas_clicaram: todas.filter(function (x) { return x.cliques; }).length,
+           pessoas_receberam: todas.filter(function (x) { return x.enviados; }).length,
+           por_tipo: Object.keys(porTipo).map(function (k) { return porTipo[k]; }), pessoas: todas.slice(0, 50) };
 }
 
 /**
@@ -1185,22 +1256,24 @@ function passosEmail_(passos) {
 function emailHtml_(o) {
   const c = COR_EMAIL;
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="color-scheme" content="light"><title>' + esc_(o.titulo) + '</title></head>' +
+    '<meta name="color-scheme" content="light"><title>' + esc_(o.titulo) + '</title>' +
+    // Celular: menos margem lateral, para o texto ocupar mais da tela (clientes que ignoram <style> mantêm o desenho normal).
+    '<style>@media only screen and (max-width:480px){.bo{padding:8px 6px !important}.bx{padding-left:16px !important;padding-right:16px !important}.bt{font-size:20px !important}}</style></head>' +
     '<body style="margin:0;padding:0;background:' + c.fundo + '">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' + esc_(o.previa || '') + '</div>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + c.fundo + '"><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + c.fundo + '"><tr><td align="center" class="bo" style="padding:24px 12px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:' + FONTE_EMAIL + '">' +
     // cabeçalho: como o topo do painel
-    '<tr><td style="background:' + c.superficie + ';border:1px solid ' + c.borda + ';border-bottom:0;border-top:4px solid ' + c.marca + ';border-radius:12px 12px 0 0;padding:20px 28px 16px">' +
+    '<tr><td class="bx" style="background:' + c.superficie + ';border:1px solid ' + c.borda + ';border-bottom:0;border-top:4px solid ' + c.marca + ';border-radius:12px 12px 0 0;padding:20px 28px 16px">' +
     '<a href="' + esc_(ENDERECO_PAINEL) + '" style="text-decoration:none"><span style="font-size:19px;font-weight:700;color:' + c.texto + '">' + esc_(NOME_SISTEMA) + '</span></a>' +
     '<div style="font-size:12px;color:' + c.suave + ';margin-top:2px">' + ASSINATURA_EMAIL.map(esc_).join('<br>') + '</div></td></tr>' +
     // conteúdo
-    '<tr><td style="background:' + c.superficie + ';border:1px solid ' + c.borda + ';border-top:1px solid ' + c.borda + ';border-radius:0 0 12px 12px;padding:24px 28px 10px">' +
-    '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;font-weight:700;color:' + c.texto + '">' + esc_(o.titulo) + '</h1>' +
+    '<tr><td class="bx" style="background:' + c.superficie + ';border:1px solid ' + c.borda + ';border-top:1px solid ' + c.borda + ';border-radius:0 0 12px 12px;padding:24px 28px 10px">' +
+    '<h1 class="bt" style="margin:0 0 14px;font-size:22px;line-height:1.3;font-weight:700;color:' + c.texto + '">' + esc_(o.titulo) + '</h1>' +
     o.corpo + '</td></tr>' +
     // rodapé: só por que a pessoa recebe e como parar. Nome, endereço e assinatura já estão no cabeçalho
     // (pedido do Diego, 05/11/2026: o rodapé repetia tudo).
-    (o.rodape ? '<tr><td style="padding:14px 28px 8px;font-size:12px;line-height:1.55;color:' + c.suave + '">' + o.rodape + '</td></tr>' : '') +
+    (o.rodape ? '<tr><td class="bx" style="padding:14px 28px 8px;font-size:12px;line-height:1.55;color:' + c.suave + '">' + o.rodape + '</td></tr>' : '') +
     '</table></td></tr></table></body></html>';
 }
 
@@ -1362,7 +1435,7 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
       ';border-left:4px solid ' + borda + ';border-radius:8px"><tr><td style="padding:12px 14px">' +
       '<div style="margin-bottom:6px">' + seloEmail_(it.prioridade) +
       '<span style="font-size:12px;color:' + c.suave + ';margin-left:8px">' + esc_(it.instituicao) + ' · ' + dataBr_(it.data) + (it.tipo ? ' · ' + esc_(it.tipo) : '') + '</span></div>' +
-      '<a href="' + esc_(it.link) + '" style="font-size:16px;line-height:1.4;font-weight:600;color:' + c.marca + ';text-decoration:none">' + esc_(it.titulo) + '</a>' +
+      '<a href="' + esc_(exemplo ? it.link : linkNoticiaEmail_(it.link, tipo, email)) + '" style="font-size:16px;line-height:1.4;font-weight:600;color:' + c.marca + ';text-decoration:none">' + esc_(it.titulo) + '</a>' +
       (resumo ? '<div style="font-size:14px;line-height:1.5;margin-top:6px;color:' + c.texto + '">' + esc_(resumo) + '</div>' : '') +
       '</td></tr></table>';
   }).join('');
@@ -1372,7 +1445,7 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
     pEmail_(esc_(ola) + ' ' + esc_(intro)) +
     cartoes +
     analise.html +
-    botaoEmail_('Ver tudo no Boletim', ENDERECO_PAINEL);
+    botaoEmail_('Ver tudo no Boletim', exemplo ? ENDERECO_PAINEL : linkPainelEmail_(tipo, email));
 
   const texto = [ola, '', (exemplo ? 'Este é um EXEMPLO do aviso que você escolheu.\n\n' : '') + intro, '']
     .concat(itens.map(function (it) {
@@ -1393,7 +1466,8 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
     texto: texto,
     html: emailHtml_({
       previa: itens[0] ? itens[0].titulo : intro, titulo: titulo, corpo: corpo,
-      rodape: motivoHtml + ' <a href="' + esc_(cancelar) + '" style="color:' + c.suave + '">Parar de receber</a>.'
+      rodape: motivoHtml + ' <a href="' + esc_(cancelar) + '" style="color:' + c.suave + '">Parar de receber</a>.' +
+        (exemplo ? '' : '<br>Registramos os cliques neste e-mail para saber quais avisos são úteis.')
     })
   };
 }
@@ -1401,6 +1475,10 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
 /** Monta e manda um aviso (imediato ou resumo semanal) para uma pessoa. */
 function enviarAviso_(p, tipo, itens, exemplo, desde) {
   enviarEmail_(p.email.toLowerCase(), emailAviso_(p, tipo, itens, exemplo, desde));
+  if (exemplo) return;
+  try {  // para a taxa de clique: um registro por e-mail enviado
+    lerAba_(planilha_(), 'Acessos').sh.appendRow(linha_([agora_(), '', p.email.toLowerCase(), 'email_enviado', tipo, '']));
+  } catch (e) { console.error(e); }
 }
 
 // ============================================================ atualizar as notícias agora --
@@ -1621,6 +1699,8 @@ function executar_(p) {
     case 'entrar': { const email = emailLimpo_(p.email); return comTrava_(function () { return entrar_(email, p.senha); }); }
     case 'publico':  // painel aberto: o que um visitante sem login pode ver
       return publico_();
+    case 'cliqueEmail':  // clique num link de aviso por e-mail (sem login); devolve o destino assinado da notícia
+      return cliqueEmail_(p);
     case 'evento':   // uso do painel (equipe e visitantes); nunca devolve erro para a tela
       try { return evento_(p); } catch (e) { console.error(e); return false; }
     case 'cancelarAvisos':  // link "parar de receber" dos e-mails de aviso (sem login)

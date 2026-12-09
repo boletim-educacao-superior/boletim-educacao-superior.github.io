@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Abrindo a notícia… · Boletim da Educação Superior</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f5f6f8; color: #1b2230; display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
+  p { margin: 6px 16px; } .suave { color: #5b6578; font-size: .9rem; }
+  a { color: #1f4e8c; }
+</style>
+</head>
+<body>
+<main>
+  <p><b>Abrindo a notícia…</b></p>
+  <p class="suave" id="aviso">Um instante, estamos registrando o clique deste aviso.</p>
+</main>
+<script>
+// Página de passagem dos links de notícia dos e-mails de aviso: registra o clique no servidor e abre a notícia.
+// O servidor só devolve o endereço se a assinatura do link conferir (nada de redirecionar para qualquer lugar).
+// Se o servidor não responder, a pessoa vai para o painel em vez de ficar presa aqui.
+(function () {
+  const SERVIDOR = "https://script.google.com/macros/s/AKfycbxgKFOecHcd4-nfNhmtiZbPWP8F9J4AX2Y5Wjm6iJDDXgfig6tNl6zcC7sb4lSmS-3Q/exec";
+  const q = new URLSearchParams(location.search);
+  const painel = location.origin + "/";
+  let foi = false;
+  const ir = (url) => { if (foi) return; foi = true; location.replace(url); };
+  const corpo = { acao: "cliqueEmail", u: q.get("u") || "", s: q.get("s") || "", t: q.get("t") || "", k: q.get("k") || "",
+                  dispositivo: innerWidth < 720 ? "celular" : "computador" };
+  setTimeout(() => ir(painel), 8000);
+  fetch(SERVIDOR, { method: "POST", body: JSON.stringify(corpo) })
+    .then((r) => r.json())
+    .then((r) => ir(r.ok && /^https?:\/\//i.test(r.dados.url || "") ? r.dados.url : painel))
+    .catch(() => ir(painel));
+})();
+</script>
+<noscript><p>Para abrir a notícia, <a href="/">entre no Boletim</a>.</p></noscript>
+</body>
+</html>

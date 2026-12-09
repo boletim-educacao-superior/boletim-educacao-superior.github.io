@@ -573,6 +573,42 @@ cenario("Nota 'como escolhemos' nos avisos", (a) => {
   conferir("sem a contagem do coletor, o aviso sai normal e sem a nota", e2 && !/analisou/.test(e2.html));
 });
 
+cenario("Cliques nos e-mails de aviso", (a) => {
+  a.g.configurar();
+  const adm = primeiroAcesso(a, DIEGO, SENHA).dados.sessao;
+  const BETO = "beto@pucminas.br";
+  a.api(adm, "salvarMembro", BETO, "Beto Alta", false, false, "", { imediato: ["alta"], semanal: [] });
+  const LINK = "https://www.gov.br/y?a=1&b=2";
+  a.avisos.itens = [{ id: "e".repeat(16), prioridade: "alta", visto_em: "2026-10-20T07:00:00+00:00", data: "2026-10-20", instituicao: "MEC",
+    titulo: "Portaria sobre EAD", link: LINK, tipo: "Notícia", resumo: "", motivo_urgencia: "" }];
+  a.g.verificarAvisos();
+  a.avisos.itens.push({ id: "d".repeat(16), prioridade: "alta", visto_em: "2026-10-21T07:00:00+00:00", data: "2026-10-21", instituicao: "CNE",
+    titulo: "Parecer novo", link: LINK, tipo: "Notícia", resumo: "", motivo_urgencia: "" });
+  const antes = a.emails.length;
+  a.g.verificarAvisos();
+  const e = a.emails.slice(antes).find((x) => x.para === BETO);
+  const href = (e.html.match(/href="([^"]*r\.html[^"]*)"/) || [])[1];
+  const q = new URLSearchParams((href || "").replace(/&amp;/g, "&").split("?")[1]);
+  conferir("o título da notícia passa por r.html com destino, assinatura e chave", href && q.get("u") === LINK && q.get("s") && q.get("k") && q.get("t") === "imediato", href);
+  conferir("o botão do painel leva a marca ?via=email", /\?via=email&amp;t=imediato&amp;k=/.test(e.html));
+  conferir("a chave não expõe o e-mail", !/beto%40|beto@pucminas/.test(href || "") );
+  conferir("cada e-mail enviado fica registrado", a.aba("Acessos").some((r) => r[3] === "email_enviado" && r[2] === BETO));
+
+  const r1 = a.chamar({ acao: "cliqueEmail", u: q.get("u"), s: q.get("s"), t: "imediato", k: q.get("k") });
+  conferir("clique com assinatura certa devolve o destino", r1.ok && r1.dados.url === LINK, JSON.stringify(r1));
+  conferir("o clique é registrado com a pessoa certa", a.aba("Acessos").some((r) => r[3] === "email_clique" && r[2] === BETO && /^imediato\|noticia/.test(r[4])));
+  a.chamar({ acao: "cliqueEmail", u: q.get("u"), s: q.get("s"), t: "imediato", k: q.get("k") });
+  conferir("o mesmo link repetido logo em seguida conta uma vez", a.aba("Acessos").filter((r) => r[3] === "email_clique").length === 1);
+  const r2 = a.chamar({ acao: "cliqueEmail", u: "https://site-falso.example/", s: q.get("s"), t: "imediato", k: q.get("k") });
+  conferir("destino com assinatura que não confere é recusado", !r2.ok);
+  const r3 = a.chamar({ acao: "cliqueEmail", t: "imediato", k: "x".repeat(32) });
+  conferir("chave desconhecida não registra nada", r3.ok && a.aba("Acessos").filter((r) => r[3] === "email_clique").length === 1);
+  a.chamar({ acao: "cliqueEmail", t: "imediato", k: q.get("k"), dispositivo: "celular" });
+  const uso = a.api(adm, "uso", 30).dados;
+  conferir("o relatório de uso traz enviados, cliques e pessoas", uso.emails && uso.emails.enviados === 1 && uso.emails.cliques === 2 &&
+    uso.emails.pessoas_clicaram === 1 && uso.emails.pessoas[0].nome === "Beto Alta", JSON.stringify(uso.emails));
+});
+
 cenario("Alerta de fonte fora do ar", (a) => {
   a.g.configurar();
   const adm = primeiroAcesso(a, DIEGO, SENHA).dados.sessao;
@@ -634,7 +670,7 @@ cenario("Boletim especial (envio avulso de uma notícia)", (a) => {
   conferir("assunto e título dizem que é um destaque, com o título da notícia",
     e && e.assunto === "Destaque: MEC estabelece diretrizes para uso responsável da IA" && /Destaque do Boletim/.test(e.html), e && e.assunto);
   conferir("texto não diz que foi a última coleta", e && /separou uma notícia/.test(e.corpo) && !/última coleta/.test(e.corpo + e.html));
-  conferir("traz o link da notícia e o de parar de receber", e && /gov\.br\/x/.test(e.html) && /#parar-avisos=/.test(e.html));
+  conferir("traz o link da notícia e o de parar de receber", e && /gov\.br(%2F|\/)x/.test(e.html) && /#parar-avisos=/.test(e.html));
   conferir("fica no registro", a.aba("Registro").some((l) => l[2] === "boletim_especial" && /teste-ia: 2 e-mail/.test(l[3])));
 
   a.g.verificarAvisos();

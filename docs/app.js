@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261209165421"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261209171214"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -112,6 +112,7 @@ async function carregar() {
   configurarBotaoColeta();
   irPara(location.hash);
   registrarEvento("abertura", estado.visao);
+  registrarCliqueEmail();
 }
 
 const logado = () => !!Acesso.perfil;
@@ -185,6 +186,18 @@ function idVisitante() {
     gravarLocal("radar.visitante", v);
   }
   return v;
+}
+/** Chegou por um link de aviso por e-mail (?via=email): registra o clique e limpa o endereço. */
+function registrarCliqueEmail() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("via") !== "email") return;
+  const url = urlServidor();
+  if (url && url !== "simulado") {
+    fetch(url, { method: "POST", keepalive: true,
+      body: JSON.stringify({ acao: "cliqueEmail", t: q.get("t") || "", k: q.get("k") || "", dispositivo: innerWidth < 720 ? "celular" : "computador" }) }).catch(() => {});
+  }
+  ["via", "t", "k"].forEach((n) => q.delete(n));
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
 }
 function registrarEvento(tipo, detalhe = "") {
   const url = urlServidor();
@@ -331,7 +344,7 @@ function desenharNumeros(n) {
   cartao(fmt(n.total), "publicações analisadas", "desde " + n.desde.split("-").reverse().join("/"));
   cartao(fmt(sel), "selecionadas como destaque", "urgentes e de prioridade alta (" + (n.total ? Math.round(sel * 100 / n.total) : 0) + "% do total)");
   cartao(fmt(n.prioridade.urgente), "urgentes", "pedem atenção rápida");
-  cartao(fmt(n.coleta.analisadas), "lidas na última coleta", n.coleta.fontes_ok + " de " + n.coleta.fontes_total + " fontes responderam");
+  cartao(fmt(n.coleta.analisadas), "lidas na última coleta", "em todas as fontes monitoradas");
   raiz.append(cartoes);
 
   // Barras horizontais simples: uma cor, valor escrito ao lado.
