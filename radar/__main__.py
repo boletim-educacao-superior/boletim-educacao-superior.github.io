@@ -169,6 +169,20 @@ def limite_retencao(config):
     return min(por_dias, geral.get("manter_desde", por_dias))
 
 
+def marcar_falhas(relatorio, agora):
+    """Fonte que falha ganha "falhando_desde": a data da primeira falha seguida (vem do status.json anterior).
+    O painel avisa quando passa de um dia e o servidor de e-mails alerta os administradores."""
+    anteriores = {}
+    if ARQ_STATUS.exists():
+        try:
+            anteriores = {f["fonte"]: f for f in json.loads(ARQ_STATUS.read_text(encoding="utf-8")).get("fontes", [])}
+        except (ValueError, KeyError):
+            anteriores = {}
+    for r in relatorio:
+        if not r.get("ok"):
+            r["falhando_desde"] = anteriores.get(r["fonte"], {}).get("falhando_desde") or agora
+
+
 def gerar_metodo(config, regras):
     """Resumo público das fontes e das regras de triagem, tirado direto dos arquivos de configuração (nunca fica defasado)."""
     fontes = [{"instituicao": f["instituicao"], "nome": f.get("nome", ""), "tipo": "Notícias"} for f in config.get("google_news", []) if f.get("ativo", True)]
@@ -315,6 +329,7 @@ def main(argv):
             for it in itens if it["prioridade"] in ("urgente", "alta") and (it.get("visto_em") or "") >= desde_avisos
         ],
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    marcar_falhas(relatorio, agora)
     ARQ_STATUS.write_text(json.dumps({
         "ultima_execucao": agora,
         "novos_nesta_execucao": len(novos),

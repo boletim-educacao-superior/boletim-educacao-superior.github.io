@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261125134807"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261209134002"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -859,6 +859,7 @@ function mostrarStatus(status) {
   $("atualizado").textContent = `Notícias atualizadas em ${quando.toLocaleDateString("pt-BR")}, às ` +
     quando.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   mostrarAgenda(status.agenda);
+  mostrarAvisoFontes(status);
   const falhas = status.fontes.filter((f) => !f.ok);
   $("status-resumo").textContent = falhas.length
     ? `· ${falhas.length} fonte(s) com erro`
@@ -871,6 +872,18 @@ function mostrarStatus(status) {
     tr.innerHTML = `<td>${escapar(f.fonte)}</td><td>${situacao}</td><td>${f.ok ? f.itens : "–"}</td>`;
     corpo.appendChild(tr);
   }
+}
+
+/** Faixa no alto quando uma fonte está há mais de um dia sem atualizar, para ninguém achar que "não saiu nada". */
+function mostrarAvisoFontes(status) {
+  const faixa = $("aviso-fontes"), UM_DIA = 24 * 60 * 60 * 1000;
+  const longas = (status.fontes || []).filter((f) => !f.ok && f.falhando_desde && Date.now() - new Date(f.falhando_desde) > UM_DIA);
+  if (!longas.length) { faixa.hidden = true; return; }
+  const porFonte = new Map();
+  longas.forEach((f) => { const d = new Date(f.falhando_desde); if (!porFonte.has(f.instituicao) || d < porFonte.get(f.instituicao)) porFonte.set(f.instituicao, d); });
+  const partes = [...porFonte].map(([inst, d]) => `${inst} (desde ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })})`);
+  faixa.textContent = `Atenção: não conseguimos atualizar ${partes.join(", ")}. As publicações dessa fonte podem estar incompletas até a coleta voltar ao normal.`;
+  faixa.hidden = false;
 }
 
 /**

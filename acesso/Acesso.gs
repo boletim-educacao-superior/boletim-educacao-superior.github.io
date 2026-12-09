@@ -980,6 +980,7 @@ function assinantes_(ss, tipo) {
 function verificarAvisos() {
   USUARIO_ATUAL_ = 'avisos automáticos';
   try { garantirColetaAgendada_(); } catch (e) { console.error(e); }  // não atrapalha os avisos
+  try { alertarFontesComFalha_(); } catch (e) { console.error(e); }
   try {
     comTrava_(function () {
       const props = PropertiesService.getScriptProperties(), ss = planilha_(), dados = lerAvisos_();
@@ -1475,6 +1476,78 @@ function garantirColetaAgendada_() {
       'O GitHub não rodou a coleta das ' + h + 'h' + ('0' + (ag.minuto || 0)).slice(-2) +
       (codigo === 204 ? '; o servidor disparou a coleta.' : '; o GitHub recusou o disparo (código ' + codigo + ').'));
   });
+}
+
+// ---- Alerta de fonte fora do ar (09/12/2026) ------------------------------------------------------------------------
+// O Diário Oficial ficou 2 semanas sem coletar (portal em manutenção) e ninguém percebeu. O coletor grava em cada fonte
+// que falha "falhando_desde" (status.json). Quando uma instituição passa de FALHA_ALERTA_H horas assim, os administradores
+// recebem um e-mail, uma vez por episódio; quando volta ao normal, recebem o aviso de que voltou.
+const FALHA_ALERTA_H = 24;
+
+function falhasPorInstituicao_(status) {
+  const porInst = {};
+  (status.fontes || []).forEach(function (f) {
+    if (f.ok || !f.falhando_desde) return;
+    const t = Date.parse(f.falhando_desde);
+    if (!t) return;
+    const x = porInst[f.instituicao] || (porInst[f.instituicao] = { desde: t, fontes: [], erro: f.erro || '' });
+    if (t < x.desde) x.desde = t;
+    x.fontes.push(f.fonte);
+  });
+  return porInst;
+}
+
+function emailFonteFalha_(inst, info, voltou) {
+  const dia = Utilities.formatDate(new Date(info.desde), 'America/Sao_Paulo', 'dd/MM');
+  const titulo = voltou ? inst + ' voltou a ser coletado' : 'Fonte sem atualizar: ' + inst;
+  const corpo = voltou
+    ? pEmail_('A coleta de <b>' + esc_(inst) + '</b> voltou ao normal. Ela estava sem atualizar desde ' + dia + '.') +
+      pEmail_('As publicações desse período podem ter ficado de fora. Se for importante recuperá-las, peça uma varredura retroativa da fonte.')
+    : pEmail_('O Boletim não consegue coletar <b>' + esc_(inst) + '</b> desde ' + dia + ' (' + info.fontes.length +
+              (info.fontes.length > 1 ? ' buscas falhando' : ' busca falhando') + '). Enquanto isso, as publicações dessa fonte podem estar incompletas.') +
+      (info.erro ? notaEmail_('Mensagem do coletor: ' + esc_(info.erro), 'atencao') : '') +
+      pEmail_('O painel já mostra um aviso para todos os visitantes. Você recebe um segundo e-mail quando a coleta voltar.') +
+      botaoEmail_('Abrir o Boletim', ENDERECO_PAINEL);
+  return {
+    assunto: (voltou ? 'Voltou: ' : 'Atenção: ') + inst + (voltou ? ' foi coletado de novo' : ' sem atualizar desde ' + dia),
+    texto: titulo + '\n\n' + (voltou ? 'A coleta voltou ao normal. Estava parada desde ' + dia + '.' :
+      'A coleta está falhando desde ' + dia + ' (' + info.fontes.join('; ') + ').' + (info.erro ? '\nErro: ' + info.erro : '')) +
+      '\n\n' + ENDERECO_PAINEL + rodapeTexto_(),
+    html: emailHtml_({ previa: titulo, titulo: titulo, corpo: corpo,
+      rodape: 'Você recebe este aviso por ser administrador do ' + esc_(NOME_SISTEMA) + '.' })
+  };
+}
+
+function alertarFontesComFalha_() {
+  const r = UrlFetchApp.fetch(ENDERECO_PAINEL + 'dados/status.json?t=' + Date.now(), { muteHttpExceptions: true, followRedirects: true });
+  if (r.getResponseCode() !== 200) return;
+  const falhas = falhasPorInstituicao_(JSON.parse(r.getContentText()));
+  let alertadas;
+  try { alertadas = JSON.parse(prop_('FALHAS_ALERTADAS') || '{}'); } catch (e) { alertadas = {}; }
+  const ss = planilha_(), agora = Date.now();
+  const admins = lerAba_(ss, 'Equipe').linhas.filter(function (p) { return verdadeiro_(p.admin); });
+  let mudou = false;
+  Object.keys(falhas).forEach(function (inst) {
+    const info = falhas[inst];
+    if (alertadas[inst] || agora - info.desde < FALHA_ALERTA_H * HORA_MS) return;
+    admins.forEach(function (p) {
+      if (MailApp.getRemainingDailyQuota() <= RESERVA_CERTIFICADOS) return;
+      try { enviarEmail_(p.email.toLowerCase(), emailFonteFalha_(inst, info, false)); } catch (e) { console.error(e); }
+    });
+    alertadas[inst] = info.desde; mudou = true;
+    registrar_(ss, 'fonte_com_falha', inst + ' sem atualizar desde ' + Utilities.formatDate(new Date(info.desde), 'America/Sao_Paulo', 'dd/MM HH:mm'));
+  });
+  Object.keys(alertadas).forEach(function (inst) {
+    if (falhas[inst]) return;  // continua fora do ar
+    const info = { desde: alertadas[inst], fontes: [], erro: '' };
+    admins.forEach(function (p) {
+      if (MailApp.getRemainingDailyQuota() <= RESERVA_CERTIFICADOS) return;
+      try { enviarEmail_(p.email.toLowerCase(), emailFonteFalha_(inst, info, true)); } catch (e) { console.error(e); }
+    });
+    delete alertadas[inst]; mudou = true;
+    registrar_(ss, 'fonte_voltou', inst + ' voltou a ser coletado');
+  });
+  if (mudou) PropertiesService.getScriptProperties().setProperty('FALHAS_ALERTADAS', JSON.stringify(alertadas));
 }
 
 function api_coletarAgora_(ss) {

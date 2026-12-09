@@ -573,6 +573,37 @@ cenario("Nota 'como escolhemos' nos avisos", (a) => {
   conferir("sem a contagem do coletor, o aviso sai normal e sem a nota", e2 && !/analisou/.test(e2.html));
 });
 
+cenario("Alerta de fonte fora do ar", (a) => {
+  a.g.configurar();
+  const adm = primeiroAcesso(a, DIEGO, SENHA).dados.sessao;
+  a.api(adm, "salvarMembro", ANA, "Ana Teste", false, false);
+  const emailsDe = () => a.emails.filter((e) => /^(Atenção|Voltou): DOU/.test(e.assunto));
+  const antes = a.emails.length;
+  a.status.fontes = [{ fonte: "DOU: CNE", instituicao: "DOU", ok: false, erro: "estrutura mudou", falhando_desde: "2026-10-22T20:00:00+00:00" },
+                     { fonte: "DOU: SERES", instituicao: "DOU", ok: false, erro: "estrutura mudou", falhando_desde: "2026-10-22T20:00:00+00:00" },
+                     { fonte: "Google Notícias: MEC", instituicao: "MEC", ok: true, itens: 10 }];
+  a.g.verificarAvisos();
+  conferir("falha com menos de 24 h não alerta ninguém", emailsDe().length === 0, a.emails.slice(antes).map((e) => e.assunto));
+
+  a.avancar(24 * 60);  // um dia depois
+  a.g.verificarAvisos();
+  const e = emailsDe();
+  conferir("passou de 24 h: só os administradores recebem, uma vez por instituição", e.length === 1 && e[0].para === DIEGO, e.map((x) => x.para));
+  conferir("o e-mail diz a instituição, a data e quantas buscas falham", e[0] && /sem atualizar desde 22\/10/.test(e[0].assunto) && /2 buscas falhando/.test(e[0].html));
+  conferir("fica no registro", a.aba("Registro").some((l) => l[2] === "fonte_com_falha" && /DOU/.test(l[3])));
+  a.avancar(60);
+  a.g.verificarAvisos();
+  conferir("não repete o alerta enquanto a falha continua", emailsDe().length === 1);
+
+  a.status.fontes = a.status.fontes.map((f) => ({ fonte: f.fonte, instituicao: f.instituicao, ok: true, itens: 5 }));
+  a.g.verificarAvisos();
+  const v = emailsDe().filter((x) => /^Voltou/.test(x.assunto));
+  conferir("quando a fonte volta, os administradores recebem o aviso de que voltou", v.length === 1 && v[0].para === DIEGO);
+  a.g.verificarAvisos();
+  conferir("o aviso de volta sai uma vez só", emailsDe().filter((x) => /^Voltou/.test(x.assunto)).length === 1);
+  delete a.status.fontes;
+});
+
 cenario("Boletim especial (envio avulso de uma notícia)", (a) => {
   a.g.configurar();
   const adm = primeiroAcesso(a, DIEGO, SENHA).dados.sessao;
