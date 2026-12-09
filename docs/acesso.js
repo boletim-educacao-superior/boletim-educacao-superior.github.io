@@ -4,7 +4,7 @@
 // O painel é ABERTO (pedido do Diego, 23/10/2026): qualquer pessoa vê as notícias. Entrar serve para a equipe
 // do CINEA sinalizar, marcar sem relevância ou lida, ver as áreas da equipe e (admins) administrar.
 
-const VERSAO_ACESSO = "20261209145706"; // carimbado por ferramentas/versao.py
+const VERSAO_ACESSO = "20261209145946"; // carimbado por ferramentas/versao.py
 
 /**
  * O navegador guarda cada arquivo por 10 minutos, separadamente. Se a página e os scripts vierem de
@@ -562,7 +562,7 @@ function resumoAvisos(a, por) {
 // Lista da equipe: filtro de perfil, busca e ordem pelos títulos das colunas. Todas as ações de cada pessoa ficam
 // no menu da engrenagem (pedido do Diego, 09/12/2026: os botões soltos na linha estavam bagunçados).
 let equipeLista = [];
-const equipeVista = { perfil: "", busca: "", col: "nome", dir: 1 };
+const equipeVista = { col: "nome", dir: 1 };
 const ORDEM_SITUACAO = { ativa: 0, emails: 1, pendente: 2 };
 const ORDEM_PERFIL = { admin: 0, equipe: 1, usuario: 2 };
 const ROTULO_NIVEL = { admin: "Administrador", equipe: "Equipe CINEA", usuario: "Usuário" };
@@ -583,9 +583,7 @@ async function carregarEquipe(lista) {
 }
 
 function equipeVisivel() {
-  const busca = semAcento(equipeVista.busca).trim();
-  const lista = equipeLista.filter((p) => (!equipeVista.perfil || perfilDe(p) === equipeVista.perfil)
-    && (!busca || semAcento(p.nome + " " + p.email).includes(busca)));
+  const lista = equipeLista;
   const d = equipeVista.dir;
   const chave = {
     nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
@@ -618,8 +616,7 @@ function desenharEquipe() {
         title="Ações para ${esc(p.nome)}" aria-label="Ações para ${esc(p.nome)}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button></td></tr>`;
-  }).join("") || `<tr><td colspan="5" class="carregando">${equipeLista.length ? "Ninguém com esse filtro." : "Ninguém cadastrado."}</td></tr>`;
-  $a("equipe-mostrando").textContent = equipeLista.length && lista.length !== equipeLista.length ? `Mostrando ${lista.length} de ${equipeLista.length}` : "";
+  }).join("") || `<tr><td colspan="5" class="carregando">Ninguém cadastrado.</td></tr>`;
   $a("equipe-ordem").value = `${equipeVista.col}:${equipeVista.dir}`;
   document.querySelectorAll("#sanfona-equipe .ordena").forEach((b) => {
     const atual = b.dataset.col === equipeVista.col;
@@ -639,8 +636,6 @@ $a("equipe-ordem").addEventListener("change", (ev) => {  // só aparece no celul
   equipeVista.col = col; equipeVista.dir = Number(dir);
   desenharEquipe();
 });
-$a("equipe-perfil").addEventListener("change", (ev) => { equipeVista.perfil = ev.target.value; desenharEquipe(); });
-$a("equipe-busca").addEventListener("input", (ev) => { equipeVista.busca = ev.target.value; desenharEquipe(); });
 
 /** Menu da engrenagem: todas as ações possíveis para aquela pessoa, no mesmo lugar. */
 function itensMenuMembro(p) {

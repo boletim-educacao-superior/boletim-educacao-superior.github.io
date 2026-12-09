@@ -720,3 +720,7 @@ i.seg-publico, .seg-publico { background: var(--barra-publico); }
   .equipe-filtros .equipe-busca { margin-left: 0; width: 100%; }
   .equipe-filtros .equipe-busca input { flex: 1; min-width: 0; }
 }
+
+/* Sem filtros na equipe: a barra só existe no celular, para o "Ordenar por" */
+.equipe-filtros { display: none; }
+@media (max-width: 720px) { .equipe-filtros { display: flex; } }
