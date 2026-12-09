@@ -71,7 +71,44 @@ def coletar(config):
         except Exception as e:  # noqa: BLE001 - registra e segue
             relatorio.append({"fonte": nome, "instituicao": instituicao, "ok": False, "erro": str(e)[:300]})
             print(f"[erro] {nome}: {e}")
+    itens.extend(dou_alternativa(config, relatorio, janela))
     return itens, relatorio
+
+
+FONTE_DOU_ALTERNATIVA = "DOU · alternativa (Google Notícias)"
+
+
+def dou_alternativa(config, relatorio, janela):
+    """Plano B: com a busca do DOU fora do ar, procura os atos do DOU pelo Google Notícias.
+
+    O Google só traz o título do ato (sem o texto), então é um aviso de que "saiu algo", não a leitura completa.
+    Quando a busca do DOU volta, este plano B se desliga sozinho. O relatório recebe uma entrada com outro nome
+    ("DOU (alternativa)"), para não apagar o registro de que a fonte principal continua com falha.
+    """
+    alt = config.get("dou_alternativa") or {}
+    if not alt.get("ativo", True) or not alt.get("consultas"):
+        return []
+    if not any(r["instituicao"] == "DOU" and not r["ok"] for r in relatorio):
+        return []
+    achados, vistos, erros = [], set(), 0
+    for termo in alt["consultas"]:
+        try:
+            for it in buscar_google_news({"instituicao": "DOU", "consulta": f"site:in.gov.br/web/dou {termo}"}, alt.get("janela", janela)):
+                if it["id"] in vistos or not it["data"]:
+                    continue
+                vistos.add(it["id"])
+                it["fonte"] = FONTE_DOU_ALTERNATIVA
+                it["titulo"] = re.sub(r"\s+[-–—]\s+(Imprensa Nacional|in\.gov\.br|DOU)\s*$", "", it["titulo"]).strip() or it["titulo"]
+                it["orgao"] = ""
+                achados.append(it)
+        except Exception as e:  # noqa: BLE001 - uma consulta com erro não derruba as outras
+            erros += 1
+            print(f"[erro] DOU alternativa '{termo}': {e}")
+        time.sleep(0.3)
+    relatorio.append({"fonte": "DOU (alternativa via Google Notícias)", "instituicao": "DOU (alternativa)", "ok": erros < len(alt["consultas"]),
+                      "itens": len(achados), **({"erro": "todas as consultas falharam"} if erros >= len(alt["consultas"]) else {})})
+    print(f"[ok]   DOU alternativa: {len(achados)} itens")
+    return achados
 
 
 def periodos(inicio, fim, dias):
@@ -282,7 +319,7 @@ def main(argv):
             item["visto_em"] = f"{item['data']}T12:00:00+00:00" if varredura and item.get("data") else agora
             if not varredura:
                 novos.append(item["id"])
-            if item["instituicao"] == "DOU" and item["id"] not in textos and lidos_dou < max_dou:
+            if item["instituicao"] == "DOU" and item["fonte"] != FONTE_DOU_ALTERNATIVA and item["id"] not in textos and lidos_dou < max_dou:
                 lidos_dou += 1
                 try:
                     textos[item["id"]] = texto_integral_dou(item["link"])

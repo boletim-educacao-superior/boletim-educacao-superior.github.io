@@ -150,3 +150,14 @@ consulta = "\"Pontifícia Universidade Católica de Minas Gerais\""
 secao = "todos"
 periodo = "semana"
 ativo = true
+
+# Plano B do Diário Oficial: quando a busca do in.gov.br cai (manutenção), estas consultas procuram os atos pelo
+# Google Notícias ("site:in.gov.br/web/dou ..."). Só vem o título do ato, sem o texto. Desliga sozinho quando a busca volta.
+[dou_alternativa]
+ativo = true
+janela = "7d"
+consultas = [
+  "SERES", "Enade", "INEP", "CNE resolução", "CNE parecer", "Conselho Nacional de Educação",
+  "Diretrizes Curriculares Nacionais", "educação a distância", "pós-graduação CAPES",
+  "instituições de educação superior", "Sinaes avaliação", "MEC portaria",
+]

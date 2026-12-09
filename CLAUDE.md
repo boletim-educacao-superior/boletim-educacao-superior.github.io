@@ -136,3 +136,9 @@ Ver `BACKLOG.md`. Os avisos por e-mail foram feitos em 26/10/2026; falta o domí
 - `docs/dados/metodo.json` é gerado a cada coleta a partir de `config/fontes.toml` e `config/regras.toml` (função `gerar_metodo`); a aba "Como funciona" do painel (`abrirMetodo`/`desenharMetodo` em `docs/app.js`) só desenha esse arquivo. Texto fixo da aba (regras de urgência) fica em `desenharMetodo`: revisar se as regras de `[urgencia]` mudarem.
 - `avisos.json` ganhou `analisadas`, `fontes` e `analisadas_semana`; os e-mails de aviso mostram "Nesta coleta o Boletim analisou N publicações em F fontes" (`notaAnalise_` no `Acesso.gs`). Sem esses campos, a nota some.
 - Fontes aceitam `janela` própria (ex.: ABED usa "30d").
+
+## Plano B do Diário Oficial (09/12/2026)
+- `[dou_alternativa]` em `config/fontes.toml`: quando alguma fonte `DOU` falha, `dou_alternativa()` (em `radar/__main__.py`) busca os atos pelo Google Notícias (`site:in.gov.br/web/dou <termo>`). Só vem o título (sem texto); os itens levam `fonte = "DOU · alternativa (Google Notícias)"` e não passam pela leitura do texto integral.
+- No status.json entra a fonte `DOU (alternativa)` (`ok: true`); ela não apaga o `falhando_desde` das fontes principais, então o alerta aos administradores continua valendo.
+- A volta do DOU é detectada sozinha: a coleta tenta a busca principal a cada rodada; ao dar certo, o Apps Script (`alertarFontesComFalha_`) manda o e-mail "Voltou: DOU" só aos administradores e o plano B se desliga. Depois, rodar `python -m radar --desde 2026-11-25 --so DOU` para recuperar o intervalo.
+- A faixa do painel (`mostrarAvisoFontes`) é discreta e diz se o plano B está ativo.

@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261209145946"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261209151032"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -882,7 +882,8 @@ function mostrarAvisoFontes(status) {
   const porFonte = new Map();
   longas.forEach((f) => { const d = new Date(f.falhando_desde); if (!porFonte.has(f.instituicao) || d < porFonte.get(f.instituicao)) porFonte.set(f.instituicao, d); });
   const partes = [...porFonte].map(([inst, d]) => `${inst} (desde ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })})`);
-  faixa.textContent = `Atenção: não conseguimos atualizar ${partes.join(", ")}. As publicações dessa fonte podem estar incompletas até a coleta voltar ao normal.`;
+  const plano_b = (status.fontes || []).some((f) => f.ok && f.instituicao.endsWith("(alternativa)"));
+  faixa.textContent = `ⓘ ${partes.join(", ")} fora do ar${plano_b ? ": usando uma busca alternativa, que traz só os títulos." : ": publicações dessa fonte podem estar incompletas."}`;
   faixa.hidden = false;
 }
 
