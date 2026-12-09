@@ -4,7 +4,7 @@
 // O painel é ABERTO (pedido do Diego, 23/10/2026): qualquer pessoa vê as notícias. Entrar serve para a equipe
 // do CINEA sinalizar, marcar sem relevância ou lida, ver as áreas da equipe e (admins) administrar.
 
-const VERSAO_ACESSO = "20261209134002"; // carimbado por ferramentas/versao.py
+const VERSAO_ACESSO = "20261209145054"; // carimbado por ferramentas/versao.py
 
 /**
  * O navegador guarda cada arquivo por 10 minutos, separadamente. Se a página e os scripts vierem de
@@ -559,46 +559,141 @@ function resumoAvisos(a, por) {
   return `<div class="detalhe">✉ Avisos: ${partes.join(" · ")}${por ? ` (inscrito por ${esc(por)})` : ""}</div>`;
 }
 
+// Lista da equipe: filtro de perfil, busca e ordem pelos títulos das colunas. Todas as ações de cada pessoa ficam
+// no menu da engrenagem (pedido do Diego, 09/12/2026: os botões soltos na linha estavam bagunçados).
+let equipeLista = [];
+const equipeVista = { perfil: "", busca: "", col: "nome", dir: 1 };
+const ORDEM_SITUACAO = { ativa: 0, emails: 1, pendente: 2 };
+const situacaoDe = (p) => (p.tem_senha ? "ativa" : p.avisos && (p.avisos.imediato.length || p.avisos.semanal.length) ? "emails" : "pendente");
+const perfilDe = (p) => (p.perfil === "usuario" ? "usuario" : p.admin ? "admin" : "equipe");
+
 async function carregarEquipe(lista) {
   const corpo = $a("equipe-corpo");
   if (!lista) {
     corpo.innerHTML = `<tr><td colspan="4" class="carregando">Carregando…</td></tr>`;
     try { lista = await api("equipe"); } catch (e) { corpo.innerHTML = `<tr><td colspan="4" class="erro">${esc(e.message)}</td></tr>`; return; }
   }
+  equipeLista = lista;
+  const semSenha = lista.filter((p) => !p.tem_senha).length, usuarios = lista.filter((p) => p.perfil === "usuario").length;
+  $a("equipe-conta").textContent = `· ${lista.length - usuarios} da equipe CINEA · ${usuarios} usuário(s) cadastrado(s)` +
+    (semSenha ? ` · ${semSenha} ainda sem senha` : "");
+  desenharEquipe();
+}
+
+function equipeVisivel() {
+  const busca = semAcento(equipeVista.busca).trim();
+  const lista = equipeLista.filter((p) => (!equipeVista.perfil || perfilDe(p) === equipeVista.perfil)
+    && (!busca || semAcento(p.nome + " " + p.email).includes(busca)));
+  const d = equipeVista.dir;
+  const chave = {
+    nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+    situacao: (a, b) => ORDEM_SITUACAO[situacaoDe(a)] - ORDEM_SITUACAO[situacaoDe(b)] || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+    acesso: (a, b) => String(a.ultimo_acesso || "").localeCompare(String(b.ultimo_acesso || "")),
+  }[equipeVista.col];
+  return lista.slice().sort((a, b) => {
+    if (equipeVista.col === "acesso") {  // quem nunca entrou vai sempre para o fim, qualquer que seja a direção
+      if (!a.ultimo_acesso !== !b.ultimo_acesso) return a.ultimo_acesso ? -1 : 1;
+    }
+    return d * chave(a, b);
+  });
+}
+
+function desenharEquipe() {
+  const corpo = $a("equipe-corpo"), lista = equipeVisivel();
   corpo.innerHTML = lista.map((p) => {
     const eu = Acesso.perfil && p.email === Acesso.perfil.email;
-    const soEmails = !p.tem_senha && p.avisos && (p.avisos.imediato.length || p.avisos.semanal.length);
-    const situacao = p.tem_senha ? `<span class="ok">Ativa</span>`
-      : soEmails ? `<span class="ok">Recebe só os e-mails</span>` : `<span class="pendente">Ainda não criou a senha</span>`;
+    const sit = situacaoDe(p);
+    const situacao = sit === "ativa" ? `<span class="ok">Ativa</span>`
+      : sit === "emails" ? `<span class="ok">Recebe só os e-mails</span>` : `<span class="pendente">Ainda não criou a senha</span>`;
     return `<tr data-email="${esc(p.email)}">
       <td><strong>${esc(p.nome)}</strong>${p.admin ? ' <span class="selo">admin</span>' : ""}${p.perfil === "usuario" ? ' <span class="selo selo-usuario" title="Criou a própria conta: marcações só dele(a)">usuário</span>' : ""}${eu ? ' <span class="selo selo-eu">você</span>' : ""}
         <div class="detalhe">${esc(p.email)}</div></td>
       <td>${situacao}${p.boasvindas_em ? `<div class="detalhe">Boas-vindas em ${dataCurta(p.boasvindas_em)}</div>` : ""}${resumoAvisos(p.avisos, p.avisos_por)}</td>
       <td class="nowrap">${dataCurta(p.ultimo_acesso)}</td>
-      <td><div class="acoes-linha">
-        ${p.perfil === "usuario"
-          ? '<button type="button" class="link" data-acao="promover" title="Passa a marcar notícias para toda a equipe">Tornar equipe CINEA</button>'
-          : `<button type="button" class="link" data-acao="admin">${p.admin ? "Tirar admin" : "Tornar admin"}</button>`}
-        ${p.perfil !== "usuario" && !p.admin && !eu ? '<button type="button" class="link" data-acao="rebaixar">Tornar usuário</button>' : ""}
-        <button type="button" class="link" data-acao="avisos">Avisos por e-mail</button>
-        <button type="button" class="link" data-acao="boasvindas">Reenviar boas-vindas</button>
-        ${p.tem_senha && !eu ? '<button type="button" class="link" data-acao="apagarSenha">Apagar senha</button>' : ""}
-        ${eu ? "" : '<button type="button" class="link perigo" data-acao="remover">Remover</button>'}
-      </div></td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="carregando">Ninguém cadastrado.</td></tr>`;
-  const semSenha = lista.filter((p) => !p.tem_senha).length, usuarios = lista.filter((p) => p.perfil === "usuario").length;
-  $a("equipe-conta").textContent = `· ${lista.length - usuarios} da equipe CINEA · ${usuarios} usuário(s) cadastrado(s)` +
-    (semSenha ? ` · ${semSenha} ainda sem senha` : "");
-  corpo.querySelectorAll("[data-acao]").forEach((b) => b.addEventListener("click", () => acaoMembro(b, lista)));
+      <td class="col-engrenagem"><button type="button" class="engrenagem" aria-haspopup="menu" aria-expanded="false"
+        title="Ações para ${esc(p.nome)}" aria-label="Ações para ${esc(p.nome)}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button></td></tr>`;
+  }).join("") || `<tr><td colspan="4" class="carregando">${equipeLista.length ? "Ninguém com esse filtro." : "Ninguém cadastrado."}</td></tr>`;
+  $a("equipe-mostrando").textContent = equipeLista.length && lista.length !== equipeLista.length ? `Mostrando ${lista.length} de ${equipeLista.length}` : "";
+  $a("equipe-ordem").value = `${equipeVista.col}:${equipeVista.dir}`;
+  document.querySelectorAll("#sanfona-equipe .ordena").forEach((b) => {
+    const atual = b.dataset.col === equipeVista.col;
+    b.closest("th").setAttribute("aria-sort", atual ? (equipeVista.dir > 0 ? "ascending" : "descending") : "none");
+    b.querySelector(".seta").textContent = atual ? (equipeVista.dir > 0 ? "▲" : "▼") : "";
+  });
+  corpo.querySelectorAll(".engrenagem").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); abrirMenuMembro(b); }));
 }
 
-async function acaoMembro(botao, lista) {
-  const email = botao.closest("tr").dataset.email, p = lista.find((x) => x.email === email), form = $a("form-membro");
+document.querySelectorAll("#sanfona-equipe .ordena").forEach((b) => b.addEventListener("click", () => {
+  equipeVista.dir = equipeVista.col === b.dataset.col ? -equipeVista.dir : 1;
+  equipeVista.col = b.dataset.col;
+  desenharEquipe();
+}));
+$a("equipe-ordem").addEventListener("change", (ev) => {  // só aparece no celular, onde os títulos das colunas somem
+  const [col, dir] = ev.target.value.split(":");
+  equipeVista.col = col; equipeVista.dir = Number(dir);
+  desenharEquipe();
+});
+$a("equipe-perfil").addEventListener("change", (ev) => { equipeVista.perfil = ev.target.value; desenharEquipe(); });
+$a("equipe-busca").addEventListener("input", (ev) => { equipeVista.busca = ev.target.value; desenharEquipe(); });
+
+/** Menu da engrenagem: todas as ações possíveis para aquela pessoa, no mesmo lugar. */
+function itensMenuMembro(p) {
+  const eu = Acesso.perfil && p.email === Acesso.perfil.email;
+  const itens = [];
+  if (p.perfil === "usuario") itens.push(["promover", "Tornar equipe CINEA", "Passa a marcar notícias para toda a equipe"]);
+  else {
+    itens.push(["admin", p.admin ? "Tirar admin" : "Tornar admin", ""]);
+    if (!p.admin && !eu) itens.push(["rebaixar", "Tornar usuário", "Marcações só dele(a)"]);
+  }
+  itens.push(["avisos", "Avisos por e-mail", ""], ["boasvindas", "Reenviar boas-vindas", ""]);
+  if (p.tem_senha && !eu) itens.push(["apagarSenha", "Apagar senha", "A pessoa precisa fazer o primeiro acesso de novo"]);
+  if (!eu) itens.push(["remover", "Remover", ""]);
+  return itens;
+}
+
+let menuMembroBotao = null;
+function fecharMenuMembro() {
+  const m = $a("menu-membro");
+  if (m.hidden) return;
+  m.hidden = true;
+  if (menuMembroBotao) { menuMembroBotao.setAttribute("aria-expanded", "false"); menuMembroBotao = null; }
+}
+function abrirMenuMembro(botao) {
+  const m = $a("menu-membro");
+  if (menuMembroBotao === botao && !m.hidden) return fecharMenuMembro();
+  fecharMenuMembro();
+  const p = equipeLista.find((x) => x.email === botao.closest("tr").dataset.email);
+  if (!p) return;
+  m.innerHTML = `<div class="menu-membro-nome">${esc(p.nome)}</div>` + itensMenuMembro(p).map(([acao, rotulo, dica]) =>
+    `<button type="button" role="menuitem" class="${acao === "remover" ? "perigo" : ""}" data-acao="${acao}"${dica ? ` title="${esc(dica)}"` : ""}>${esc(rotulo)}</button>`).join("");
+  m.hidden = false;
+  botao.setAttribute("aria-expanded", "true");
+  menuMembroBotao = botao;
+  const r = botao.getBoundingClientRect(), largura = m.offsetWidth, altura = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.right - largura, innerWidth - largura - 8)) + "px";
+  m.style.top = (r.bottom + altura + 8 > innerHeight && r.top - altura - 8 > 0 ? r.top - altura - 4 : r.bottom + 4) + "px";
+  m.querySelectorAll("[data-acao]").forEach((b) => b.addEventListener("click", () => {
+    const alvo = botao;
+    fecharMenuMembro();
+    acaoMembro(b.dataset.acao, p, alvo);
+  }));
+  m.querySelector("button")?.focus();
+}
+document.addEventListener("click", (ev) => { if (!ev.target.closest("#menu-membro")) fecharMenuMembro(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && menuMembroBotao) { const b = menuMembroBotao; fecharMenuMembro(); b.focus(); }
+});
+addEventListener("scroll", fecharMenuMembro, true);
+addEventListener("resize", fecharMenuMembro);
+
+async function acaoMembro(acao, p, botao) {
+  const form = $a("form-membro");
   const perguntas = {
     remover: [`Remover ${p.nome} do Boletim? A pessoa perde o acesso na hora.`, "Remover"],
     apagarSenha: [`Apagar a senha de ${p.nome}? A pessoa sai de todos os navegadores e precisa fazer o "Primeiro acesso" de novo.`, "Apagar senha"],
   };
-  const acao = botao.dataset.acao;
   if (acao === "avisos") return abrirAvisosMembro(p);
   if (perguntas[acao] && !(await confirmar(...perguntas[acao]))) return;
   try {

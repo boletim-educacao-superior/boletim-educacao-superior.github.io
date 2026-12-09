@@ -683,3 +683,25 @@ i.seg-publico, .seg-publico { background: var(--barra-publico); }
 
 /* Faixa de aviso quando uma fonte está fora do ar */
 .aviso-fontes { background: var(--alta-fundo); color: var(--alta); border: 1px solid var(--alta); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: .92rem; line-height: 1.45; }
+
+/* Equipe: filtros, títulos que ordenam e menu da engrenagem */
+.equipe-filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin: 10px 0 8px; }
+.equipe-filtros label { display: grid; gap: 3px; font-size: .8rem; color: var(--texto-suave); }
+.equipe-filtros select, .equipe-filtros input { font: inherit; font-size: .9rem; padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px; background: var(--superficie); color: var(--texto); }
+.equipe-filtros .equipe-busca input { min-width: 200px; }
+.tabela-equipe th .ordena { all: unset; cursor: pointer; font-weight: inherit; color: inherit; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 0 2px; }
+.tabela-equipe th .ordena:hover, .tabela-equipe th .ordena:focus-visible { color: var(--marca); text-decoration: underline; }
+.tabela-equipe th .seta { font-size: .65rem; min-width: .8em; }
+.tabela-equipe .col-engrenagem { width: 1%; text-align: right; white-space: nowrap; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.engrenagem { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--texto-suave); }
+.engrenagem:hover, .engrenagem[aria-expanded="true"] { background: var(--media-fundo); color: var(--marca); }
+.engrenagem:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+.menu-membro { position: fixed; z-index: 60; min-width: 220px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; }
+.menu-membro[hidden] { display: none; }
+.menu-membro-nome { padding: 6px 10px 4px; font-size: .78rem; color: var(--texto-suave); border-bottom: 1px solid var(--borda); margin-bottom: 4px; }
+.menu-membro button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: .9rem; color: var(--texto); }
+.menu-membro button:hover, .menu-membro button:focus-visible { background: var(--media-fundo); }
+.menu-membro button.perigo { color: var(--urgente); }
+.equipe-ordem-celular { display: none !important; }
+@media (max-width: 720px) { .equipe-ordem-celular { display: grid !important; } }
