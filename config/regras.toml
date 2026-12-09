@@ -265,3 +265,19 @@ termos_norma = [
   "diretriz*", "regra", "regras", "regulament*", "marco", "politica nacional",
   "norma", "normas", "institui", "estabelece", "cria", "define", "aprova",
 ]
+
+# ----------------------------------------- Mudança de regra em tema central --
+# Notícia de MEC, CNE, INEP ou DOU cujo TÍTULO anuncia regra nova ou atualizada sobre um assunto central da educação superior
+# (pós-graduação, graduação, cursos superiores, EAD, avaliação, regulação) sobe para ALTA, mesmo com poucos pontos.
+# Pedido do Diego em 09/12/2026, depois de "MEC atualiza regras para oferta de cursos de especialização na pós-graduação"
+# ficar como média. Não vale para atos de rotina nem para educação básica.
+[destaque_regra]
+termos_assunto = [
+  "pos-graduacao", "especializacao", "mestrado", "doutorado", "lato sensu", "stricto sensu",
+  "graduacao", "ensino superior", "educacao superior", "cursos superiores", "cursos de graduacao",
+  "educacao a distancia", "ead", "enade", "sinaes", "e-mec", "credenciamento", "regulacao",
+]
+termos_norma = [
+  "regras", "regra", "atualiza", "regulament*", "novas diretrizes", "diretrizes", "novo marco", "marco regulatorio",
+  "estabelece", "institui", "altera", "normas", "nova portaria", "novo decreto", "nova resolucao",
+]

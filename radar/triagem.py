@@ -49,6 +49,9 @@ class Triagem:
         d = regras.get("destaque_ia", {})
         self.re_destaque_assunto = _compilar(d.get("termos_assunto", []))
         self.re_destaque_norma = _compilar(d.get("termos_norma", []))
+        r = regras.get("destaque_regra", {})
+        self.re_regra_assunto = _compilar(r.get("termos_assunto", []))
+        self.re_regra_norma = _compilar(r.get("termos_norma", []))
         self.re_internos = _compilar(u.get("orgaos_internos", []))
         self.re_normativos = _compilar(u.get("orgaos_normativos", []))
         desconhecidos = (self.temas_urgentes | self.temas_prioritarios) - set(self.setores_por_tema)
@@ -101,9 +104,12 @@ class Triagem:
         destaque_ia = (oficial and not rotina and not _palavra(self.re_ruido, titulo) and _palavra(self.re_destaque_assunto, titulo)
                        and _palavra(self.re_destaque_norma, titulo))
 
+        destaque_regra = (oficial and not rotina and not _palavra(self.re_ruido, titulo)
+                          and _palavra(self.re_regra_assunto, titulo) and _palavra(self.re_regra_norma, titulo))
+
         if motivo:
             prioridade = "urgente"
-        elif pontos >= self.limiar_alta or destaque_ia:
+        elif pontos >= self.limiar_alta or destaque_ia or destaque_regra:
             prioridade = "alta"
         elif pontos >= self.limiar_media:
             prioridade = "media"
