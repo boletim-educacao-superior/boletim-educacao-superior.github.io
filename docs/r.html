@@ -27,7 +27,7 @@
   const painel = location.origin + "/";
   let foi = false;
   const ir = (url) => { if (foi) return; foi = true; location.replace(url); };
-  const corpo = { acao: "cliqueEmail", u: q.get("u") || "", s: q.get("s") || "", t: q.get("t") || "", k: q.get("k") || "",
+  const corpo = { acao: "cliqueEmail", u: q.get("u") || "", s: q.get("s") || "", t: q.get("t") || "", k: q.get("k") || "", i: q.get("i") || "",
                   dispositivo: innerWidth < 720 ? "celular" : "computador" };
   setTimeout(() => ir(painel), 8000);
   fetch(SERVIDOR, { method: "POST", body: JSON.stringify(corpo) })

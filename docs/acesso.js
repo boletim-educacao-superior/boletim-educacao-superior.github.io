@@ -4,7 +4,7 @@
 // O painel é ABERTO (pedido do Diego, 23/10/2026): qualquer pessoa vê as notícias. Entrar serve para a equipe
 // do CINEA sinalizar, marcar sem relevância ou lida, ver as áreas da equipe e (admins) administrar.
 
-const VERSAO_ACESSO = "20261209171214"; // carimbado por ferramentas/versao.py
+const VERSAO_ACESSO = "20261209172625"; // carimbado por ferramentas/versao.py
 
 /**
  * O navegador guarda cada arquivo por 10 minutos, separadamente. Se a página e os scripts vierem de
@@ -455,7 +455,7 @@ $a("botao-engrenagem").addEventListener("click", (ev) => {
   const itens = [
     ["perfil", "Meu perfil"], !p.sistema && p.avisos && ["avisos", "Avisos por e-mail"], ["senha", "Alterar senha"],
     p.admin && ["hr"], p.admin && ["admin", "Administrador"], p.admin && ["uso", "Uso da plataforma"],
-    p.admin && ["registro", "Registro de atividades"],
+    p.admin && ["avisosemail", "Avisos enviados"], p.admin && ["registro", "Registro de atividades"],
     ["hr"], ["sair", "Sair"],
   ].filter(Boolean);
   const m = document.createElement("div");
@@ -472,7 +472,7 @@ $a("botao-engrenagem").addEventListener("click", (ev) => {
     const b = e.target.closest("[data-ir]");
     if (!b) return;
     fecharMenu();
-    ({ perfil: () => abrirPerfil(), avisos: () => abrirPerfil(true), senha: abrirSenha, admin: () => irParaAdmin(""), uso: () => irParaAdmin("uso"), registro: () => irParaAdmin("registro"), sair })[b.dataset.ir]();
+    ({ perfil: () => abrirPerfil(), avisos: () => abrirPerfil(true), senha: abrirSenha, admin: () => irParaAdmin(""), uso: () => irParaAdmin("uso"), avisosemail: () => { location.hash = "#avisos-email"; }, registro: () => irParaAdmin("registro"), sair })[b.dataset.ir]();
   };
   m.onkeydown = (e) => {
     const bs = [...m.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
@@ -831,7 +831,7 @@ function montarUso(u) {
   const em = u.emails;
   const blocoEmails = !em ? "" : `
     <div class="uso-bloco">
-      <h4>Avisos por e-mail <span class="meta">cliques nos links dos e-mails enviados</span></h4>
+      <h4>Avisos por e-mail <span class="meta">cliques nos links dos e-mails enviados · <a href="#avisos-email">ver relatório completo</a></span></h4>
       ${em.enviados ? `<div class="uso-cartoes">${[
         [em.enviados, "E-mails enviados", `${em.pessoas_receberam} pessoa(s)`],
         [em.cliques, "Cliques", `${em.pessoas_clicaram} pessoa(s) clicaram`],
@@ -870,20 +870,20 @@ function montarUso(u) {
     </div>`;
 }
 
-function mapaDeCalor(calor) {
+function mapaDeCalor(calor, unidade = "acesso") {
   const max = Math.max(1, ...calor.flat());
   const nivel = (n) => (n ? Math.min(5, Math.ceil((n / max) * 5)) : 0);
   const horas = Array.from({ length: 24 }, (_, h) => h);
   const cab = horas.map((h) => `<span class="calor-hora">${h % 3 === 0 ? `${h}h` : ""}</span>`).join("");
   const linhas = DIAS_SEMANA.map(([rot, d]) => `<span class="calor-dia">${rot}</span>` + horas.map((h) => {
     const n = calor[d][h];
-    const dica = `${NOME_DIA[d]}, ${h}h–${h + 1}h: ${n} acesso${n === 1 ? "" : "s"}`;
+    const dica = `${NOME_DIA[d]}, ${h}h–${h + 1}h: ${n} ${unidade}${n === 1 ? "" : "s"}`;
     return `<span class="calor-cel n${nivel(n)}" data-dica="${esc(dica)}" aria-label="${esc(dica)}"></span>`;
   }).join("")).join("");
   const legenda = [0, 1, 2, 3, 4, 5].map((i) => `<span class="calor-cel n${i}"></span>`).join("");
-  return `<div class="calor-rolagem"><div class="calor" role="img" aria-label="Mapa de calor de acessos por dia da semana e hora">
+  return `<div class="calor-rolagem"><div class="calor" role="img" aria-label="Mapa de calor por dia da semana e hora">
       <span></span>${cab}${linhas}</div></div>
-    <div class="calor-legenda"><span>menos</span>${legenda}<span>mais (até ${max} acesso${max > 1 ? "s" : ""} na mesma hora)</span></div>`;
+    <div class="calor-legenda"><span>menos</span>${legenda}<span>mais (até ${max} ${unidade}${max > 1 ? "s" : ""} na mesma hora)</span></div>`;
 }
 
 function barrasPorDia(serie) {
@@ -934,4 +934,115 @@ function ligarDicas(caixa) {
   caixa.addEventListener("mouseover", mostrar);
   caixa.addEventListener("click", mostrar);
   caixa.addEventListener("mouseleave", () => dica.classList.remove("visivel"));
+}
+
+
+// ------------------------------------------------------------ tela "Avisos por e-mail" (só administradores) --
+// Relatório dos avisos enviados: por notícia (quem recebeu e quem clicou), por pessoa (quem de fato usa) e quando se clica.
+// Só medimos o clique nos links do e-mail; "abriu o e-mail" não é confiável (leitores bloqueiam ou carregam imagens sozinhos).
+const SITUACAO_AVISO = {
+  clica: ["Clica nos avisos", "sit-ok"], so_painel: ["Não clica, mas usa o painel", "sit-meio"],
+  nada: ["Não clicou nem entrou", "sit-nada"], sem_envio: ["Ainda sem aviso no período", "sit-sem"],
+};
+const ROTULO_NIVEL_AVISO = { admin: "admin", equipe: "equipe", usuario: "usuário" };
+let avisosDados = null;
+
+$a("avisos-periodo").addEventListener("change", () => abrirAvisosEmail());
+
+async function abrirAvisosEmail() {
+  limparMsgs();
+  window.scrollTo(0, 0);
+  const caixa = $a("avisos-conteudo");
+  caixa.innerHTML = '<p class="carregando">Carregando…</p>';
+  try { avisosDados = await api("avisosEmail", Number($a("avisos-periodo").value)); }
+  catch (e) { caixa.innerHTML = `<p class="erro">${esc(e.message)}</p>`; return; }
+  caixa.innerHTML = montarAvisosEmail(avisosDados);
+  ligarDicas(caixa);
+  ligarAvisosEmail();
+}
+
+function montarAvisosEmail(r) {
+  const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
+  if (!r.enviados) {
+    return '<p class="vazio">Nenhum aviso foi enviado neste período. O relatório começou em 09/12/2026 e se completa a cada aviso enviado.</p>';
+  }
+  const receberam = r.pessoas.filter((x) => x.recebidos);
+  const semClique = receberam.filter((x) => !x.cliques).length;
+  const cartoes = [
+    [r.enviados, "E-mails enviados", `${r.pessoas_receberam} pessoa(s) receberam`],
+    [r.cliques, "Cliques", `${r.pessoas_clicaram} pessoa(s) clicaram`],
+    [`${pct(r.pessoas_clicaram, r.pessoas_receberam)}%`, "Das pessoas clicaram", "pelo menos uma vez no período"],
+    [semClique, "Receberam e não clicaram", "candidatas a um pedido de feedback"],
+  ];
+  return `
+    <div class="uso-cartoes">${cartoes.map(([n, t, d]) =>
+      `<div class="uso-cartao"><span class="num">${esc(n)}</span><span class="rot">${esc(t)}</span><span class="det">${esc(d)}</span></div>`).join("")}</div>
+    <p class="explica nota-avisos">Contamos o <b>clique</b> nos links do e-mail (o título da notícia e o botão "Ver tudo no Boletim"). Saber se o e-mail foi
+      <i>aberto</i> não é confiável: Gmail e Outlook carregam ou bloqueiam imagens sozinhos. Quem lê no e-mail e vai depois pelo favorito não aparece como clique.</p>
+
+    <div class="uso-bloco">
+      <h4>Quem usa os avisos
+        <span class="meta" id="avisos-pessoas-qtd"></span></h4>
+      <div class="avisos-filtro">
+        <label>Situação
+          <select id="avisos-situacao">
+            <option value="">Todas</option>
+            ${Object.entries(SITUACAO_AVISO).map(([k, [t]]) => `<option value="${k}">${esc(t)}</option>`).join("")}
+          </select>
+        </label>
+        <button type="button" class="link" id="avisos-copiar">Copiar e-mails de quem está na lista</button>
+        <span class="meta" id="avisos-copiado" role="status"></span>
+      </div>
+      <div id="avisos-tabela-pessoas"></div>
+    </div>
+
+    <div class="uso-bloco">
+      <h4>Quando as pessoas clicam <span class="meta">dia da semana × hora</span></h4>
+      ${r.cliques ? mapaDeCalor(r.calor, "clique") : '<p class="carregando">Ainda não houve cliques neste período.</p>'}
+    </div>
+
+    <div class="uso-bloco">
+      <h4>Notícias enviadas <span class="meta">${r.noticias.length} mais recentes · abra uma para ver quem recebeu e quem clicou</span></h4>
+      <div class="avisos-noticias">${r.noticias.length ? r.noticias.map(blocoNoticiaAviso).join("") : '<p class="carregando">Nenhuma notícia registrada.</p>'}</div>
+    </div>`;
+}
+
+function blocoNoticiaAviso(n) {
+  const taxa = n.enviados ? Math.round((n.clicaram / n.enviados) * 100) : 0;
+  const tipos = n.tipos.map((t) => NOME_AVISO[t] || t).join(", ");
+  return `<details class="aviso-noticia">
+    <summary>
+      <span class="aviso-tit">${esc(n.titulo)}</span>
+      <span class="aviso-meta">${esc([n.instituicao, tipos, "enviada em " + dataCurta(n.primeiro_envio)].filter(Boolean).join(" · "))}</span>
+      <span class="aviso-barra" aria-hidden="true"><i style="width:${taxa}%"></i></span>
+      <span class="aviso-num"><b>${n.clicaram}</b> de ${n.enviados} clicaram (${taxa}%)</span>
+    </summary>
+    <table class="tabela"><thead><tr><th>Pessoa</th><th>Clicou?</th></tr></thead><tbody>${n.destinatarios.map((d) =>
+      `<tr><td>${esc(d.nome)}</td><td>${d.clicou ? `<span class="ok">sim, ${esc(dataCurta(d.quando))}</span>` : '<span class="meta">não clicou</span>'}</td></tr>`).join("")}</tbody></table>
+  </details>`;
+}
+
+function ligarAvisosEmail() {
+  const filtrar = () => {
+    const sit = $a("avisos-situacao").value;
+    const lista = avisosDados.pessoas.filter((x) => !sit || x.situacao === sit);
+    $a("avisos-pessoas-qtd").textContent = `${lista.length} pessoa(s)`;
+    $a("avisos-tabela-pessoas").innerHTML = lista.length
+      ? `<div class="tabela-rolagem"><table class="tabela tabela-avisos"><thead><tr><th>Pessoa</th><th class="num-col">Avisos recebidos</th><th class="num-col">Cliques</th><th>Último clique</th><th>Último acesso ao painel</th><th>Situação</th></tr></thead><tbody>${lista.map((x) => {
+          const [rot, cls] = SITUACAO_AVISO[x.situacao];
+          return `<tr><td><b>${esc(x.nome)}</b> <span class="selo">${esc(ROTULO_NIVEL_AVISO[x.perfil] || x.perfil)}</span><br><span class="meta">${esc(x.email)}</span></td>
+            <td class="num-col" data-r="Avisos recebidos">${x.recebidos}</td><td class="num-col" data-r="Cliques">${x.cliques}</td><td data-r="Último clique">${esc(dataCurta(x.ultimo_clique))}</td><td data-r="Último acesso ao painel">${esc(dataCurta(x.ultimo_acesso))}</td>
+            <td><span class="sit ${cls}">${esc(rot)}</span></td></tr>`;
+        }).join("")}</tbody></table></div>`
+      : '<p class="carregando">Ninguém nesta situação.</p>';
+    $a("avisos-copiado").textContent = "";
+  };
+  $a("avisos-situacao").addEventListener("change", filtrar);
+  $a("avisos-copiar").addEventListener("click", async () => {
+    const sit = $a("avisos-situacao").value;
+    const emails = avisosDados.pessoas.filter((x) => !sit || x.situacao === sit).map((x) => x.email).join("; ");
+    try { await navigator.clipboard.writeText(emails); $a("avisos-copiado").textContent = "E-mails copiados."; }
+    catch { $a("avisos-copiado").textContent = "Não consegui copiar. Selecione e copie da tabela."; }
+  });
+  filtrar();
 }

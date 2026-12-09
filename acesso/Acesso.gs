@@ -53,7 +53,10 @@ const ABAS = {
   // Nenhum dado pessoal de quem não entrou (sem IP, sem nome). tipo: abertura, visao, noticia, busca, csv.
   Acessos: ['quando', 'visitante', 'email', 'tipo', 'detalhe', 'dispositivo'],
   // Marcações pessoais de quem tem perfil Usuário (só ela vê): tipo sinalizada ou lida.
-  Pessoais: ['email', 'item_id', 'tipo', 'em']
+  Pessoais: ['email', 'item_id', 'tipo', 'em'],
+  // Notícias que já saíram em avisos por e-mail (para o relatório "Avisos enviados"): uma linha por notícia.
+  // item_id vem com o prefixo "id:" (a planilha leria um id só de números e "e" como número científico).
+  AvisosNoticias: ['item_id', 'titulo', 'instituicao', 'prioridade', 'data', 'primeiro_envio']
 };
 
 /** Linha nova da Equipe na ordem das colunas (a planilha pode ganhar colunas novas no fim). */
@@ -737,9 +740,9 @@ const LIMITE_CLIQUE_MIN = 120;  // cliques por minuto no total (contra abuso)
 function assinaturaLink_(url) { return hmac_('clique|' + url).slice(0, 24); }
 
 /** Link de uma notícia do aviso, passando por r.html. */
-function linkNoticiaEmail_(url, tipo, email) {
+function linkNoticiaEmail_(url, tipo, email, id) {
   return ENDERECO_PAINEL + 'r.html?u=' + encodeURIComponent(url) + '&s=' + assinaturaLink_(url) +
-    '&t=' + encodeURIComponent(tipo) + '&k=' + chaveAvisos_(email);
+    '&t=' + encodeURIComponent(tipo) + '&k=' + chaveAvisos_(email) + (id ? '&i=' + encodeURIComponent(id) : '');
 }
 /** Link do painel nos avisos, marcado como vindo do e-mail. */
 function linkPainelEmail_(tipo, email) {
@@ -770,7 +773,7 @@ function cliqueEmail_(p) {
     if (email && !cache.get(dedup)) {  // o mesmo link da mesma pessoa conta uma vez a cada 10 minutos
       cache.put(dedup, '1', 10 * 60);
       lerAba_(ss, 'Acessos').sh.appendRow(linha_([agora_(), '', email, 'email_clique',
-        (tipo + '|' + (url ? 'noticia' : 'painel')).slice(0, 140), p.dispositivo === 'celular' ? 'celular' : 'computador']));
+        (tipo + '|' + (url ? 'noticia' + (/^[a-f0-9]{16}$/.test(String(p.i || '')) ? '|' + p.i : '') : 'painel')).slice(0, 140), p.dispositivo === 'celular' ? 'celular' : 'computador']));
     }
   }
   return { url: url };
@@ -845,14 +848,95 @@ function api_uso_(ss, dias) {
   };
 }
 
+/**
+ * Relatório "Avisos enviados" (só administradores): por notícia, quem recebeu e quem clicou; por pessoa, quem
+ * realmente usa os avisos (para pedir feedback e pensar em como alcançar quem não acessa); mapa de calor dos cliques.
+ */
+function api_avisosEmail_(ss, dias) {
+  exigirAdmin_(ss);
+  dias = [7, 30, 90, 180, 365].indexOf(Number(dias)) >= 0 ? Number(dias) : 30;
+  const inicio = Utilities.formatDate(new Date(Date.now() - (dias - 1) * DIA_MS), 'America/Sao_Paulo', 'yyyy-MM-dd');
+  const equipe = lerAba_(ss, 'Equipe').linhas, porEmail = {};
+  equipe.forEach(function (p) { porEmail[p.email.toLowerCase()] = p; });
+  const nomeDe = function (e) { return porEmail[e] ? porEmail[e].nome : e; };
+  const linhas = lerAba_(ss, 'Acessos').linhas.filter(function (r) {
+    return (r.tipo === 'email_enviado' || r.tipo === 'email_clique') && r.quando.slice(0, 10) >= inicio;
+  });
+  const cadastro = {};
+  lerAba_(ss, 'AvisosNoticias').linhas.forEach(function (r) { cadastro[r.item_id.replace(/^id:/, '')] = r; });
+
+  const calor = [0, 1, 2, 3, 4, 5, 6].map(function () { return Array(24).fill(0); });
+  const noticias = {}, pessoas = {}, envios = {}, tiposDoEnvio = {};
+  const pessoa = function (e) {
+    return pessoas[e] || (pessoas[e] = { email: e, recebidos: 0, noticias: {}, cliques: 0, ultimo_clique: '', ultimo_envio: '' });
+  };
+  let cliques = 0;
+  linhas.forEach(function (r) {
+    const partes = r.detalhe.split('|'), tipo = partes[0] || 'imediato';
+    if (r.tipo === 'email_enviado') {
+      const chave = r.email + '|' + r.quando;
+      const x = pessoa(r.email);
+      if (!envios[chave]) { envios[chave] = true; x.recebidos++; if (r.quando > x.ultimo_envio) x.ultimo_envio = r.quando; }
+      const id = partes[1];
+      if (id) {
+        const n = noticias[id] || (noticias[id] = { id: id, tipos: {}, envios: {}, cliques: {}, primeiro: r.quando });
+        n.tipos[tipo] = true; n.envios[r.email] = r.quando; x.noticias[id] = true;
+        if (r.quando < n.primeiro) n.primeiro = r.quando;
+      }
+    } else {
+      cliques++;
+      const x = pessoa(r.email); x.cliques++; if (r.quando > x.ultimo_clique) x.ultimo_clique = r.quando;
+      const d = new Date(Number(r.quando.slice(0, 4)), Number(r.quando.slice(5, 7)) - 1, Number(r.quando.slice(8, 10)));
+      calor[d.getDay()][parseInt(r.quando.slice(11, 13), 10)]++;
+      if (partes[1] === 'noticia' && partes[2]) {
+        const n = noticias[partes[2]] || (noticias[partes[2]] = { id: partes[2], tipos: {}, envios: {}, cliques: {}, primeiro: r.quando });
+        if (!n.cliques[r.email] || r.quando < n.cliques[r.email]) n.cliques[r.email] = r.quando;
+      }
+    }
+  });
+
+  const listaNoticias = Object.keys(noticias).map(function (id) {
+    const n = noticias[id], c = cadastro[id] || {};
+    const dest = Object.keys(n.envios).map(function (e) {
+      return { email: e, nome: nomeDe(e), clicou: !!n.cliques[e], quando: n.cliques[e] || '' };
+    }).sort(function (a, b) { return (b.clicou - a.clicou) || a.nome.localeCompare(b.nome, 'pt-BR'); });
+    const clicaram = dest.filter(function (d) { return d.clicou; }).length;
+    return { id: id, titulo: c.titulo || '(notícia fora do cadastro dos avisos)', instituicao: c.instituicao || '', prioridade: c.prioridade || '',
+             data: c.data || '', tipos: Object.keys(n.tipos), primeiro_envio: n.primeiro, enviados: dest.length, clicaram: clicaram, destinatarios: dest };
+  }).sort(function (a, b) { return a.primeiro_envio < b.primeiro_envio ? 1 : a.primeiro_envio > b.primeiro_envio ? -1 : 0; }).slice(0, 60);
+
+  const limiteAcesso = Utilities.formatDate(new Date(Date.now() - (dias - 1) * DIA_MS), 'America/Sao_Paulo', 'yyyy-MM-dd');
+  const inscritas = equipe.filter(function (p) { return avisosDe_(p).imediato.length || avisosDe_(p).semanal.length; });
+  inscritas.forEach(function (p) { pessoa(p.email.toLowerCase()); });
+  const listaPessoas = Object.keys(pessoas).filter(function (e) { return porEmail[e]; }).map(function (e) {
+    const x = pessoas[e], p = porEmail[e], acessou = (p.ultimo_acesso || '').slice(0, 10) >= limiteAcesso;
+    const situacao = x.cliques ? 'clica' : !x.recebidos ? 'sem_envio' : acessou ? 'so_painel' : 'nada';
+    return { email: e, nome: p.nome, perfil: p.perfil === 'usuario' ? 'usuario' : (verdadeiro_(p.admin) ? 'admin' : 'equipe'),
+             recebidos: x.recebidos, noticias: Object.keys(x.noticias).length, cliques: x.cliques, ultimo_clique: x.ultimo_clique,
+             ultimo_acesso: p.ultimo_acesso || '', situacao: situacao };
+  }).sort(function (a, b) { return b.cliques - a.cliques || b.recebidos - a.recebidos || a.nome.localeCompare(b.nome, 'pt-BR'); });
+
+  const enviados = Object.keys(envios).length;
+  return { dias: dias, enviados: enviados, cliques: cliques,
+           pessoas_receberam: listaPessoas.filter(function (x) { return x.recebidos; }).length,
+           pessoas_clicaram: listaPessoas.filter(function (x) { return x.cliques; }).length,
+           calor: calor, noticias: listaNoticias, pessoas: listaPessoas };
+}
+
 /** Avisos por e-mail no período: enviados x cliques, por tipo de aviso e por pessoa. */
 function resumoEmails_(linhas, nomes) {
   const porTipo = {}, porPessoa = {};
   let enviados = 0, cliques = 0;
   const tipo = function (t) { return porTipo[t] || (porTipo[t] = { chave: t, enviados: 0, cliques: 0 }); };
   const pessoa = function (e) { return porPessoa[e] || (porPessoa[e] = { email: e, nome: nomes[e] || e, enviados: 0, cliques: 0, ultimo: '' }); };
+  const envios = {};
   linhas.forEach(function (r) {
-    if (r.tipo === 'email_enviado') { enviados++; tipo(r.detalhe || 'imediato').enviados++; pessoa(r.email).enviados++; }
+    if (r.tipo === 'email_enviado') {
+      const chave = r.email + '|' + r.quando;  // um e-mail pode listar várias notícias (várias linhas, mesmo horário)
+      if (envios[chave]) return;
+      envios[chave] = true;
+      enviados++; tipo((r.detalhe || 'imediato').split('|')[0]).enviados++; pessoa(r.email).enviados++;
+    }
     else if (r.tipo === 'email_clique') {
       cliques++; tipo((r.detalhe || '').split('|')[0] || 'imediato').cliques++;
       const x = pessoa(r.email); x.cliques++; if (r.quando > x.ultimo) x.ultimo = r.quando;
@@ -1435,7 +1519,7 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
       ';border-left:4px solid ' + borda + ';border-radius:8px"><tr><td style="padding:12px 14px">' +
       '<div style="margin-bottom:6px">' + seloEmail_(it.prioridade) +
       '<span style="font-size:12px;color:' + c.suave + ';margin-left:8px">' + esc_(it.instituicao) + ' · ' + dataBr_(it.data) + (it.tipo ? ' · ' + esc_(it.tipo) : '') + '</span></div>' +
-      '<a href="' + esc_(exemplo ? it.link : linkNoticiaEmail_(it.link, tipo, email)) + '" style="font-size:16px;line-height:1.4;font-weight:600;color:' + c.marca + ';text-decoration:none">' + esc_(it.titulo) + '</a>' +
+      '<a href="' + esc_(exemplo ? it.link : linkNoticiaEmail_(it.link, tipo, email, it.id)) + '" style="font-size:16px;line-height:1.4;font-weight:600;color:' + c.marca + ';text-decoration:none">' + esc_(it.titulo) + '</a>' +
       (resumo ? '<div style="font-size:14px;line-height:1.5;margin-top:6px;color:' + c.texto + '">' + esc_(resumo) + '</div>' : '') +
       '</td></tr></table>';
   }).join('');
@@ -1476,9 +1560,19 @@ function emailAviso_(p, tipo, itens, exemplo, desde) {
 function enviarAviso_(p, tipo, itens, exemplo, desde) {
   enviarEmail_(p.email.toLowerCase(), emailAviso_(p, tipo, itens, exemplo, desde));
   if (exemplo) return;
-  try {  // para a taxa de clique: um registro por e-mail enviado
-    lerAba_(planilha_(), 'Acessos').sh.appendRow(linha_([agora_(), '', p.email.toLowerCase(), 'email_enviado', tipo, '']));
-  } catch (e) { console.error(e); }
+  try { registrarEnvio_(planilha_(), p.email.toLowerCase(), tipo, itens); } catch (e) { console.error(e); }
+}
+
+/** Relatório de avisos: uma linha por notícia do e-mail (tipo|id), todas com o mesmo horário; e a notícia guardada uma vez. */
+function registrarEnvio_(ss, email, tipo, itens) {
+  const quando = agora_(), acessos = lerAba_(ss, 'Acessos');
+  const linhas = itens.map(function (it) { return linha_([quando, '', email, 'email_enviado', tipo + '|' + it.id, '']); });
+  if (linhas.length) acessos.sh.getRange(acessos.sh.getLastRow() + 1, 1, linhas.length, linhas[0].length).setValues(linhas);
+  const nots = lerAba_(ss, 'AvisosNoticias'), ja = {};
+  nots.linhas.forEach(function (r) { ja[r.item_id] = true; });
+  const novas = itens.filter(function (it, i) { return !ja['id:' + it.id] && itens.findIndex(function (x) { return x.id === it.id; }) === i; })
+    .map(function (it) { return linha_(['id:' + it.id, String(it.titulo || '').slice(0, 200), it.instituicao || '', it.prioridade || '', it.data || '', quando]); });
+  if (novas.length) nots.sh.getRange(nots.sh.getLastRow() + 1, 1, novas.length, novas[0].length).setValues(novas);
 }
 
 // ============================================================ atualizar as notícias agora --
@@ -1658,7 +1752,7 @@ const API_ = {
   marcacoes: api_marcacoes_, marcar: api_marcar_, marcarLidos: api_marcarLidos_,
   perfil: api_perfil_, salvarMeuNome: api_salvarMeuNome_, alterarSenha: api_alterarSenha_, equipe: api_equipe_, salvarMembro: api_salvarMembro_,
   removerMembro: api_removerMembro_, apagarSenha: api_apagarSenha_, enviarBoasVindas: api_enviarBoasVindas_,
-  registro: api_registro_, uso: api_uso_, salvarAvisos: api_salvarAvisos_, testarAvisos: api_testarAvisos_,
+  registro: api_registro_, uso: api_uso_, avisosEmail: api_avisosEmail_, salvarAvisos: api_salvarAvisos_, testarAvisos: api_testarAvisos_,
   salvarAvisosDe: api_salvarAvisosDe_, coletarAgora: api_coletarAgora_, situacaoColeta: api_situacaoColeta_
 };
 

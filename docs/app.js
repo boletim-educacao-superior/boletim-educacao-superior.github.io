@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261209171214"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261209172625"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -218,7 +218,9 @@ function irPara(hash) {
   const nome = APELIDO_VISAO[bruto] || bruto;
   const admin = nome === "admin" && Acesso.perfil?.admin;
   const metodo = nome === "como-funciona", numeros = nome === "em-numeros";
-  $("pagina-radar").hidden = admin || metodo || numeros;
+  const avisos = nome === "avisos-email" && Acesso.perfil?.admin;
+  $("pagina-radar").hidden = admin || metodo || numeros || avisos;
+  $("pagina-avisos").hidden = !avisos;
   $("pagina-admin").hidden = !admin;
   $("pagina-metodo").hidden = !metodo;
   $("pagina-numeros").hidden = !numeros;
@@ -230,6 +232,11 @@ function irPara(hash) {
   if (admin) {
     marcarMenu(null);
     abrirPaginaAdmin();
+    return;
+  }
+  if (avisos) {
+    marcarMenu(null);
+    abrirAvisosEmail();
     return;
   }
   let visao = VISOES[nome] ? nome : "inicio";

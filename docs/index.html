@@ -6,14 +6,14 @@
 <title>Boletim da Educação Superior</title>
 <meta name="description" content="Boletim da Educação Superior: monitoramento de MEC, INEP, CNE, CAPES, SEMESP, ABMES, ABED, FAPEMIG, CEE-MG e DOU — Hub de Integração e Relacionamento / CINEA / NED · PUC Minas">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231f4e8c'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2.5'/><circle cx='16' cy='16' r='2.5' fill='white'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=20261209171214">
+<link rel="stylesheet" href="estilo.css?v=20261209172625">
 <!-- Carimbo de versão (ferramentas/versao.py): acesso.js e app.js conferem se vieram da mesma publicação -->
 <script>
   // Abre sempre no tema claro; o escuro só vale para quem escolheu (como no sistema de certificados).
   try { document.documentElement.setAttribute("data-theme", localStorage.getItem("radar.tema") === "escuro" ? "dark" : "light"); }
   catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
 </script>
-<script>window.RADAR_VERSAO = "20261209171214";</script>
+<script>window.RADAR_VERSAO = "20261209172625";</script>
 </head>
 <body class="bloqueado">
 
@@ -268,6 +268,26 @@
     <p class="explica">O que o Boletim monitora, o que ele procura em cada notícia e como decide o que é urgente. Esta página é gerada a partir das regras em uso, então está sempre atualizada.</p>
   </div>
   <div id="metodo-corpo"><p class="explica">Carregando…</p></div>
+</section>
+
+<section id="pagina-avisos" aria-labelledby="avisos-titulo" hidden>
+  <div class="visao-cab">
+    <h2 id="avisos-titulo" class="visao-titulo">Avisos por e-mail <span class="tag-so-admin">só administradores</span></h2>
+    <p class="explica">O que foi enviado, quem recebeu e quem clicou, para saber quem de fato usa os avisos.
+      <a href="#admin">Voltar ao Administrador</a></p>
+  </div>
+  <div class="uso-cab">
+    <label>Período
+      <select id="avisos-periodo">
+        <option value="7">Últimos 7 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option>
+        <option value="180">Últimos 6 meses</option>
+        <option value="365">Último ano</option>
+      </select>
+    </label>
+  </div>
+  <div id="avisos-conteudo"><p class="carregando">Carregando…</p></div>
 </section>
 
 <section id="pagina-admin" aria-labelledby="admin-titulo" hidden>
@@ -569,7 +589,7 @@
     a.textContent = "O Boletim não carregou direito neste navegador. Recarregue a página com Ctrl+F5; se continuar, fale com o administrador.";
   });
 </script>
-<script src="acesso.js?v=20261209171214"></script>
-<script src="app.js?v=20261209171214"></script>
+<script src="acesso.js?v=20261209172625"></script>
+<script src="app.js?v=20261209172625"></script>
 </body>
 </html>

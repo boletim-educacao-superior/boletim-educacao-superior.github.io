@@ -594,7 +594,8 @@ cenario("Cliques nos e-mails de aviso", (a) => {
   conferir("a chave não expõe o e-mail", !/beto%40|beto@pucminas/.test(href || "") );
   conferir("cada e-mail enviado fica registrado", a.aba("Acessos").some((r) => r[3] === "email_enviado" && r[2] === BETO));
 
-  const r1 = a.chamar({ acao: "cliqueEmail", u: q.get("u"), s: q.get("s"), t: "imediato", k: q.get("k") });
+  conferir("o link traz o id da notícia", q.get("i") === "d".repeat(16), q.get("i"));
+  const r1 = a.chamar({ acao: "cliqueEmail", u: q.get("u"), s: q.get("s"), t: "imediato", k: q.get("k"), i: q.get("i") });
   conferir("clique com assinatura certa devolve o destino", r1.ok && r1.dados.url === LINK, JSON.stringify(r1));
   conferir("o clique é registrado com a pessoa certa", a.aba("Acessos").some((r) => r[3] === "email_clique" && r[2] === BETO && /^imediato\|noticia/.test(r[4])));
   a.chamar({ acao: "cliqueEmail", u: q.get("u"), s: q.get("s"), t: "imediato", k: q.get("k") });
@@ -604,6 +605,15 @@ cenario("Cliques nos e-mails de aviso", (a) => {
   const r3 = a.chamar({ acao: "cliqueEmail", t: "imediato", k: "x".repeat(32) });
   conferir("chave desconhecida não registra nada", r3.ok && a.aba("Acessos").filter((r) => r[3] === "email_clique").length === 1);
   a.chamar({ acao: "cliqueEmail", t: "imediato", k: q.get("k"), dispositivo: "celular" });
+  const rel = a.api(adm, "avisosEmail", 30).dados;
+  const nt = rel.noticias.find((n) => n.id === "d".repeat(16));
+  conferir("o relatório lista a notícia com título, quem recebeu e quem clicou", nt && nt.titulo === "Parecer novo" && nt.enviados === 1 &&
+    nt.clicaram === 1 && nt.destinatarios[0].nome === "Beto Alta" && nt.destinatarios[0].clicou, JSON.stringify(rel.noticias));
+  const pb = rel.pessoas.find((x) => x.email === BETO);
+  conferir("o relatório mostra a pessoa como quem clica", pb && pb.situacao === "clica" && pb.recebidos === 1 && pb.cliques === 2, JSON.stringify(pb));
+  conferir("o mapa de calor soma os cliques", rel.calor.flat().reduce((x, y) => x + y, 0) === 2 && rel.cliques === 2);
+  const semAdm = a.api(primeiroAcesso(a, BETO, SENHA).dados.sessao, "avisosEmail", 30);
+  conferir("só administrador abre o relatório", !semAdm.ok);
   const uso = a.api(adm, "uso", 30).dados;
   conferir("o relatório de uso traz enviados, cliques e pessoas", uso.emails && uso.emails.enviados === 1 && uso.emails.cliques === 2 &&
     uso.emails.pessoas_clicaram === 1 && uso.emails.pessoas[0].nome === "Beto Alta", JSON.stringify(uso.emails));

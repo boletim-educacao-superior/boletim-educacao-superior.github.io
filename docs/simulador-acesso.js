@@ -175,6 +175,32 @@ window.SimuladorAcesso = (() => {
             buscas: top(ev.filter((e) => e.tipo === "busca"), (e) => e.detalhe),
           };
         },
+        avisosEmail: (dias) => {
+          admin();
+          const hoje = new Date(), cal = Array.from({ length: 7 }, () => Array(24).fill(0));
+          [[2, 9, 4], [2, 10, 6], [3, 8, 3], [4, 14, 2], [1, 16, 1]].forEach(([d, h, n]) => { cal[d][h] = n; });
+          const agoraTxt = (min) => new Date(hoje - min * 60e3).toLocaleString("sv-SE").slice(0, 19);
+          const dest = (c) => [["Diego Eduardo", c > 0], ["Aline Resende Ferreira", c > 1], ["Ana Teste", false], ["Édu Lima", c > 2]]
+            .map(([nome, clicou], i) => ({ email: nome.toLowerCase().replace(/\W+/g, ".") + "@exemplo.org", nome, clicou, quando: clicou ? agoraTxt(40 + i * 7) : "" }))
+            .sort((a, b) => b.clicou - a.clicou);
+          const noticia = (id, titulo, inst, prio, min, tipos, c) => { const d = dest(c); return { id, titulo, instituicao: inst, prioridade: prio, data: "2026-12-09", tipos, primeiro_envio: agoraTxt(min), enviados: d.length, clicaram: d.filter((x) => x.clicou).length, destinatarios: d }; };
+          return {
+            dias, enviados: 14, cliques: 16, pessoas_receberam: 5, pessoas_clicaram: 3, calor: cal,
+            noticias: [
+              noticia("a".repeat(16), "MEC atualiza regras para oferta de cursos de especialização na pós-graduação", "MEC", "alta", 120, ["imediato"], 3),
+              noticia("b".repeat(16), "Edital ENADE 2026 é publicado no Diário Oficial", "INEP", "urgente", 600, ["imediato", "semanal"], 1),
+              noticia("c".repeat(16), "Portaria institui novo marco para a educação a distância", "CNE", "alta", 2880, ["semanal"], 0),
+            ],
+            pessoas: [
+              { email: "diego.eduardo@exemplo.org", nome: "Diego Eduardo", perfil: "admin", recebidos: 5, noticias: 3, cliques: 9, ultimo_clique: agoraTxt(40), ultimo_acesso: agoraTxt(30), situacao: "clica" },
+              { email: "aline@exemplo.org", nome: "Aline Resende Ferreira", perfil: "admin", recebidos: 4, noticias: 3, cliques: 5, ultimo_clique: agoraTxt(300), ultimo_acesso: agoraTxt(200), situacao: "clica" },
+              { email: "edu@exemplo.org", nome: "Édu Lima", perfil: "equipe", recebidos: 3, noticias: 2, cliques: 2, ultimo_clique: agoraTxt(1500), ultimo_acesso: "", situacao: "clica" },
+              { email: "ana.teste@pucminas.br", nome: "Ana Teste", perfil: "equipe", recebidos: 2, noticias: 2, cliques: 0, ultimo_clique: "", ultimo_acesso: agoraTxt(900), situacao: "so_painel" },
+              { email: "bruno@exemplo.org", nome: "Bruno Costa", perfil: "equipe", recebidos: 2, noticias: 2, cliques: 0, ultimo_clique: "", ultimo_acesso: "", situacao: "nada" },
+              { email: "zeca@exemplo.org", nome: "Zeca Souza", perfil: "usuario", recebidos: 0, noticias: 0, cliques: 0, ultimo_clique: "", ultimo_acesso: agoraTxt(60), situacao: "sem_envio" },
+            ],
+          };
+        },
         marcacoes: () => (tipoDe(p) === "usuario" ? doUsuario() : {
           marcas: marcas.map((m) => ({ ...m, nome: (pessoa(m.por) || {}).nome || m.por })),
           lidos: [...lidos].map(([id, l]) => ({ id, ...l, nome: (pessoa(l.por) || {}).nome || l.por })),
