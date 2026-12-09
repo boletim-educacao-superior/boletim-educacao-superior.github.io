@@ -705,3 +705,18 @@ i.seg-publico, .seg-publico { background: var(--barra-publico); }
 .menu-membro button.perigo { color: var(--urgente); }
 .equipe-ordem-celular { display: none !important; }
 @media (max-width: 720px) { .equipe-ordem-celular { display: grid !important; } }
+
+/* Equipe: filtros mais compactos (busca à direita) e coluna Perfil */
+.equipe-filtros { align-items: center; gap: 10px 14px; }
+.equipe-filtros label { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.equipe-filtros select, .equipe-filtros input { height: 32px; padding: 0 10px; font-size: .86rem; }
+.equipe-filtros .equipe-busca { margin-left: auto; }
+.equipe-filtros .equipe-busca input { min-width: 220px; }
+.equipe-filtros .meta { order: 5; }
+.nivel { font-size: .84rem; }
+.nivel-admin { color: var(--marca); font-weight: 600; }
+.nivel-usuario { color: var(--texto-suave); }
+@media (max-width: 720px) {
+  .equipe-filtros .equipe-busca { margin-left: 0; width: 100%; }
+  .equipe-filtros .equipe-busca input { flex: 1; min-width: 0; }
+}

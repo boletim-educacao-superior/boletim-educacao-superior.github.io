@@ -6,14 +6,14 @@
 <title>Boletim da Educação Superior</title>
 <meta name="description" content="Boletim da Educação Superior: monitoramento de MEC, INEP, CNE, CAPES, SEMESP, ABMES, ABED, FAPEMIG, CEE-MG e DOU — Hub de Integração e Relacionamento / CINEA / NED · PUC Minas">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231f4e8c'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2.5'/><circle cx='16' cy='16' r='2.5' fill='white'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=20261209145054">
+<link rel="stylesheet" href="estilo.css?v=20261209145706">
 <!-- Carimbo de versão (ferramentas/versao.py): acesso.js e app.js conferem se vieram da mesma publicação -->
 <script>
   // Abre sempre no tema claro; o escuro só vale para quem escolheu (como no sistema de certificados).
   try { document.documentElement.setAttribute("data-theme", localStorage.getItem("radar.tema") === "escuro" ? "dark" : "light"); }
   catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
 </script>
-<script>window.RADAR_VERSAO = "20261209145054";</script>
+<script>window.RADAR_VERSAO = "20261209145706";</script>
 </head>
 <body class="bloqueado">
 
@@ -336,6 +336,7 @@
           <option value="nome:1">Nome (A a Z)</option>
           <option value="nome:-1">Nome (Z a A)</option>
           <option value="situacao:1">Situação</option>
+          <option value="perfil:1">Perfil</option>
           <option value="acesso:-1">Último acesso (mais recente)</option>
           <option value="acesso:1">Último acesso (mais antigo)</option>
         </select>
@@ -347,6 +348,7 @@
         <thead><tr>
           <th aria-sort="none"><button type="button" class="ordena" data-col="nome">Pessoa <span class="seta" aria-hidden="true"></span></button></th>
           <th aria-sort="none"><button type="button" class="ordena" data-col="situacao">Situação <span class="seta" aria-hidden="true"></span></button></th>
+          <th aria-sort="none"><button type="button" class="ordena" data-col="perfil">Perfil <span class="seta" aria-hidden="true"></span></button></th>
           <th aria-sort="none"><button type="button" class="ordena" data-col="acesso">Último acesso <span class="seta" aria-hidden="true"></span></button></th>
           <th class="col-engrenagem"><span class="so-leitor">Ações</span></th>
         </tr></thead>
@@ -579,7 +581,7 @@
     a.textContent = "O Boletim não carregou direito neste navegador. Recarregue a página com Ctrl+F5; se continuar, fale com o administrador.";
   });
 </script>
-<script src="acesso.js?v=20261209145054"></script>
-<script src="app.js?v=20261209145054"></script>
+<script src="acesso.js?v=20261209145706"></script>
+<script src="app.js?v=20261209145706"></script>
 </body>
 </html>

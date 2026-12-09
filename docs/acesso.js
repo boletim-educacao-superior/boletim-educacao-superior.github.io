@@ -4,7 +4,7 @@
 // O painel é ABERTO (pedido do Diego, 23/10/2026): qualquer pessoa vê as notícias. Entrar serve para a equipe
 // do CINEA sinalizar, marcar sem relevância ou lida, ver as áreas da equipe e (admins) administrar.
 
-const VERSAO_ACESSO = "20261209145054"; // carimbado por ferramentas/versao.py
+const VERSAO_ACESSO = "20261209145706"; // carimbado por ferramentas/versao.py
 
 /**
  * O navegador guarda cada arquivo por 10 minutos, separadamente. Se a página e os scripts vierem de
@@ -564,14 +564,16 @@ function resumoAvisos(a, por) {
 let equipeLista = [];
 const equipeVista = { perfil: "", busca: "", col: "nome", dir: 1 };
 const ORDEM_SITUACAO = { ativa: 0, emails: 1, pendente: 2 };
+const ORDEM_PERFIL = { admin: 0, equipe: 1, usuario: 2 };
+const ROTULO_NIVEL = { admin: "Administrador", equipe: "Equipe CINEA", usuario: "Usuário" };
 const situacaoDe = (p) => (p.tem_senha ? "ativa" : p.avisos && (p.avisos.imediato.length || p.avisos.semanal.length) ? "emails" : "pendente");
 const perfilDe = (p) => (p.perfil === "usuario" ? "usuario" : p.admin ? "admin" : "equipe");
 
 async function carregarEquipe(lista) {
   const corpo = $a("equipe-corpo");
   if (!lista) {
-    corpo.innerHTML = `<tr><td colspan="4" class="carregando">Carregando…</td></tr>`;
-    try { lista = await api("equipe"); } catch (e) { corpo.innerHTML = `<tr><td colspan="4" class="erro">${esc(e.message)}</td></tr>`; return; }
+    corpo.innerHTML = `<tr><td colspan="5" class="carregando">Carregando…</td></tr>`;
+    try { lista = await api("equipe"); } catch (e) { corpo.innerHTML = `<tr><td colspan="5" class="erro">${esc(e.message)}</td></tr>`; return; }
   }
   equipeLista = lista;
   const semSenha = lista.filter((p) => !p.tem_senha).length, usuarios = lista.filter((p) => p.perfil === "usuario").length;
@@ -588,6 +590,7 @@ function equipeVisivel() {
   const chave = {
     nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
     situacao: (a, b) => ORDEM_SITUACAO[situacaoDe(a)] - ORDEM_SITUACAO[situacaoDe(b)] || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+    perfil: (a, b) => ORDEM_PERFIL[perfilDe(a)] - ORDEM_PERFIL[perfilDe(b)] || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
     acesso: (a, b) => String(a.ultimo_acesso || "").localeCompare(String(b.ultimo_acesso || "")),
   }[equipeVista.col];
   return lista.slice().sort((a, b) => {
@@ -606,15 +609,16 @@ function desenharEquipe() {
     const situacao = sit === "ativa" ? `<span class="ok">Ativa</span>`
       : sit === "emails" ? `<span class="ok">Recebe só os e-mails</span>` : `<span class="pendente">Ainda não criou a senha</span>`;
     return `<tr data-email="${esc(p.email)}">
-      <td><strong>${esc(p.nome)}</strong>${p.admin ? ' <span class="selo">admin</span>' : ""}${p.perfil === "usuario" ? ' <span class="selo selo-usuario" title="Criou a própria conta: marcações só dele(a)">usuário</span>' : ""}${eu ? ' <span class="selo selo-eu">você</span>' : ""}
+      <td><strong>${esc(p.nome)}</strong>${eu ? ' <span class="selo selo-eu">você</span>' : ""}
         <div class="detalhe">${esc(p.email)}</div></td>
       <td>${situacao}${p.boasvindas_em ? `<div class="detalhe">Boas-vindas em ${dataCurta(p.boasvindas_em)}</div>` : ""}${resumoAvisos(p.avisos, p.avisos_por)}</td>
+      <td class="nowrap"><span class="nivel nivel-${perfilDe(p)}"${p.perfil === "usuario" ? ' title="Criou a própria conta: marcações só dele(a)"' : ""}>${ROTULO_NIVEL[perfilDe(p)]}</span></td>
       <td class="nowrap">${dataCurta(p.ultimo_acesso)}</td>
       <td class="col-engrenagem"><button type="button" class="engrenagem" aria-haspopup="menu" aria-expanded="false"
         title="Ações para ${esc(p.nome)}" aria-label="Ações para ${esc(p.nome)}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button></td></tr>`;
-  }).join("") || `<tr><td colspan="4" class="carregando">${equipeLista.length ? "Ninguém com esse filtro." : "Ninguém cadastrado."}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="carregando">${equipeLista.length ? "Ninguém com esse filtro." : "Ninguém cadastrado."}</td></tr>`;
   $a("equipe-mostrando").textContent = equipeLista.length && lista.length !== equipeLista.length ? `Mostrando ${lista.length} de ${equipeLista.length}` : "";
   $a("equipe-ordem").value = `${equipeVista.col}:${equipeVista.dir}`;
   document.querySelectorAll("#sanfona-equipe .ordena").forEach((b) => {
