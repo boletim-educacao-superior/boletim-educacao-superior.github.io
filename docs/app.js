@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261209151032"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261209165421"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -33,6 +33,7 @@ const estado = {
   marcas: new Map(),      // id da notícia → { tipo, por, nome, em, motivo }
   ultimaVisita: null,
   somenteNovos: false,
+  porData: false,  // "Notícias do período": da mais recente para a mais antiga, sem agrupar por prioridade
   visao: "inicio",
   pagina: 1,
 };
@@ -458,7 +459,7 @@ function montarFiltros() {
     caixa.appendChild(b);
   }
   for (const id of ["f-busca", "f-prioridade", "f-setor", "f-tema", "f-tipo", "f-periodo", "f-rotina"]) {
-    $(id).addEventListener(id === "f-busca" ? "input" : "change", () => { estado.somenteNovos = false; estado.pagina = 1; render(); });
+    $(id).addEventListener(id === "f-busca" ? "input" : "change", () => { estado.somenteNovos = false; estado.porData = false; estado.pagina = 1; render(); });
   }
   document.querySelectorAll("[data-atalho]").forEach((b) =>
     b.addEventListener("click", () => aplicarAtalho(b.dataset.atalho)));
@@ -473,7 +474,7 @@ function montarFiltros() {
   // Botão "Buscar" (e Enter): a busca já filtra enquanto se digita; o botão confirma e leva ao resultado.
   $("form-busca").addEventListener("submit", () => {
     if ($("f-busca").value.trim()) registrarEvento("busca", $("f-busca").value.trim().slice(0, 80));
-    estado.somenteNovos = false; estado.pagina = 1; render();
+    estado.somenteNovos = false; estado.porData = false; estado.pagina = 1; render();
     $("contagem").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
@@ -514,6 +515,7 @@ function aplicarAtalho(nome) {
     return;
   }
   estado.somenteNovos = nome === "novos";
+  estado.porData = nome === "todos";
   // Cada cartão mostra só o que conta: "Notícias do período" inclui a média.
   $("f-prioridade").value = nome === "urgente" || nome === "alta" ? nome : nome === "todos" ? "media+" : "alta+";
   if (nome === "limpar") $("f-periodo").value = PERIODO_INICIAL;
@@ -562,6 +564,8 @@ function filtrar() {
     return true;
   });
   // Urgentes primeiro, depois alta; dentro de cada uma, da mais recente para a mais antiga (os itens já vêm por data).
+  if (estado.porData && !visao.semPrioridade)
+    return lista.sort((a, b) => (b.data || "").localeCompare(a.data || "") || PRIORIDADES[a.prioridade] - PRIORIDADES[b.prioridade]);
   return visao.semPrioridade ? lista : lista.sort((a, b) => PRIORIDADES[a.prioridade] - PRIORIDADES[b.prioridade]);
 }
 
