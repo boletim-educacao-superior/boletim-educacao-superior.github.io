@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-09T22:24:18+00:00",
- "novos_nesta_execucao": 10,
+ "ultima_execucao": "2026-12-10T08:47:21+00:00",
+ "novos_nesta_execucao": 16,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 6007,
- "analisadas": 502,
+ "total_no_painel": 6023,
+ "analisadas": 507,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -45,7 +45,7 @@
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 12
+   "itens": 11
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -69,7 +69,7 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 6
+   "itens": 11
   },
   {
    "fonte": "Google Notícias: CEE-MG",
@@ -137,7 +137,7 @@
    "fonte": "DOU (alternativa via Google Notícias)",
    "instituicao": "DOU (alternativa)",
    "ok": true,
-   "itens": 108
+   "itens": 109
   }
  ]
 }
