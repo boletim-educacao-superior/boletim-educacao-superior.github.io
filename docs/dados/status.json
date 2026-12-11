@@ -1,12 +1,10 @@
 {
- "ultima_execucao": "2026-12-11T00:04:48+00:00",
- "novos_nesta_execucao": 17,
- "urgentes_novos": 1,
- "alertas_enviados_por": [
-  "github"
- ],
- "total_no_painel": 6048,
- "analisadas": 508,
+ "ultima_execucao": "2026-12-11T08:47:22+00:00",
+ "novos_nesta_execucao": 8,
+ "urgentes_novos": 0,
+ "alertas_enviados_por": [],
+ "total_no_painel": 6056,
+ "analisadas": 498,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -35,19 +33,19 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 17
+   "itens": 15
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 47
+   "itens": 43
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 9
+   "itens": 8
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -65,19 +63,19 @@
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 3
+   "itens": 2
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 12
+   "itens": 10
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 9
+   "itens": 10
   },
   {
    "fonte": "DOU: Educação a distância",
@@ -139,7 +137,7 @@
    "fonte": "DOU (alternativa via Google Notícias)",
    "instituicao": "DOU (alternativa)",
    "ok": true,
-   "itens": 111
+   "itens": 110
   }
  ]
 }
