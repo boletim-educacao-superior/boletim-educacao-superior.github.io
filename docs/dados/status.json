@@ -1,12 +1,10 @@
 {
- "ultima_execucao": "2026-12-15T14:47:21+00:00",
- "novos_nesta_execucao": 18,
- "urgentes_novos": 1,
- "alertas_enviados_por": [
-  "github"
- ],
- "total_no_painel": 6171,
- "analisadas": 456,
+ "ultima_execucao": "2026-12-15T18:29:22+00:00",
+ "novos_nesta_execucao": 6,
+ "urgentes_novos": 0,
+ "alertas_enviados_por": [],
+ "total_no_painel": 6177,
+ "analisadas": 443,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -35,7 +33,7 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 11
+   "itens": 12
   },
   {
    "fonte": "Google Notícias: CNE",
@@ -47,13 +45,13 @@
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 10
+   "itens": 11
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 100
+   "itens": 85
   },
   {
    "fonte": "Google Notícias: ABMES",

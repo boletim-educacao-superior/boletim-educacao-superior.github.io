@@ -3,7 +3,7 @@
 // Marcações ("sinalizada", "sem relevância" e "lida") são da equipe: ficam no servidor de acesso
 // (acesso.js / acesso/Acesso.gs) e aparecem para todos, com quem marcou. A "última visita" fica no localStorage.
 
-const VERSAO_APP = "20261209172625"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
+const VERSAO_APP = "20261215200905"; // carimbado por ferramentas/versao.py; conferido em acesso.js (conferirVersao)
 
 const CONFIG = {
   // Repositório no GitHub ("usuario/repositorio"). Se vazio, é deduzido do
@@ -98,7 +98,7 @@ async function carregar() {
   ]);
   // Só urgentes e alta prioridade aparecem (pedido do Diego, 23/10/2026). Baixa e média continuam nos dados:
   // se as regras de triagem mudarem e um item subir de prioridade, ele passa a aparecer sozinho.
-  estado.itens = itens.filter((it) => PRIORIDADES[it.prioridade] <= PRIORIDADES[PRIORIDADE_MINIMA]);
+  estado.itens = itens.filter((it) => PRIORIDADES[it.prioridade] <= PRIORIDADES[PRIORIDADE_MINIMA] && !it.duplicado_de);
   aplicarMarcacoes(marcacoes.marcas);
   aplicarLidos(marcacoes.lidos);
   if (logado()) migrarLidosDoNavegador();
@@ -728,7 +728,7 @@ function montarItem(it) {
     const s = document.createElement("span"); s.className = "tag"; s.textContent = tm; temas.appendChild(s);
   }
   const org = el.querySelector(".orgao");
-  org.textContent = [it.fonte, it.orgao].filter(Boolean).join(" · ");
+  org.textContent = [it.fonte, it.orgao, it.tambem?.length ? `também em ${it.tambem.join(", ")}` : ""].filter(Boolean).join(" · ");
   org.title = org.textContent;
   if (!logado()) {
     // Visitante: os botões aparecem com cadeado e explicam que é preciso entrar.
@@ -995,7 +995,7 @@ async function esperarColeta(pedidoEm) {
 async function recarregarNoticias(status) {
   const itens = await fetch(`dados/itens.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
   if (!itens) return;
-  estado.itens = itens.filter((it) => PRIORIDADES[it.prioridade] <= PRIORIDADES[PRIORIDADE_MINIMA]);
+  estado.itens = itens.filter((it) => PRIORIDADES[it.prioridade] <= PRIORIDADES[PRIORIDADE_MINIMA] && !it.duplicado_de);
   mostrarStatus(status);
   render();
 }

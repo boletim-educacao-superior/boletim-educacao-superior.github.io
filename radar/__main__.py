@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import alertas
+from .duplicados import marcar_duplicados
 from .fontes import LIMITE_DOU, buscar_dou, buscar_google_news, resumo_dou, texto_integral_dou
 from .triagem import Triagem
 
@@ -339,8 +340,13 @@ def main(argv):
         classificado.pop("texto", None)
         itens.append(classificado)
     itens.sort(key=lambda it: (it.get("data") or "", -ORDEM_PRIORIDADE[it["prioridade"]]), reverse=True)
+    # A mesma notícia em fontes diferentes (ou com o título um pouco diferente): fica uma só no painel, nos avisos e nos números.
+    repetidas = marcar_duplicados(itens)
+    if repetidas:
+        print(f"[ok]   {repetidas} publicação(ões) repetida(s) agrupada(s) com a principal")
+    unicos = [it for it in itens if not it.get("duplicado_de")]
 
-    urgentes_novos = [it for it in itens if it["id"] in set(novos) and it["prioridade"] == "urgente"]
+    urgentes_novos = [it for it in unicos if it["id"] in set(novos) and it["prioridade"] == "urgente"]
     canais = [] if ("--sem-alerta" in argv or varredura) else alertas.enviar(urgentes_novos, hoje)
 
     ARQ_ITENS.parent.mkdir(parents=True, exist_ok=True)
@@ -356,14 +362,14 @@ def main(argv):
     desde_semana = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
     analisadas_semana = sum(1 for it in itens if (it.get("visto_em") or "") >= desde_semana)
     ARQ_METODO.write_text(json.dumps(gerar_metodo(config, regras), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    ARQ_NUMEROS.write_text(json.dumps(gerar_numeros(itens, relatorio, agora, analisadas), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ARQ_NUMEROS.write_text(json.dumps(gerar_numeros(unicos, relatorio, agora, analisadas), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ARQ_AVISOS.write_text(json.dumps({
         "gerado_em": agora,
         "analisadas": analisadas, "fontes": fontes_ok, "analisadas_semana": analisadas_semana,
         "itens": [
             {k: it.get(k) for k in ("id", "instituicao", "titulo", "link", "data", "visto_em", "prioridade", "tipo", "motivo_urgencia")}
             | {"resumo": (it.get("resumo") or "")[:400]}
-            for it in itens if it["prioridade"] in ("urgente", "alta") and (it.get("visto_em") or "") >= desde_avisos
+            for it in unicos if it["prioridade"] in ("urgente", "alta") and (it.get("visto_em") or "") >= desde_avisos
         ],
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     marcar_falhas(relatorio, agora)
