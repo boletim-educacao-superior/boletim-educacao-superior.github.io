@@ -1,10 +1,12 @@
 {
- "ultima_execucao": "2026-12-23T14:52:01+00:00",
- "novos_nesta_execucao": 0,
- "urgentes_novos": 0,
- "alertas_enviados_por": [],
- "total_no_painel": 6419,
- "analisadas": 464,
+ "ultima_execucao": "2026-12-24T08:47:25+00:00",
+ "novos_nesta_execucao": 54,
+ "urgentes_novos": 1,
+ "alertas_enviados_por": [
+  "github"
+ ],
+ "total_no_painel": 6473,
+ "analisadas": 431,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -33,7 +35,7 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 16
+   "itens": 18
   },
   {
    "fonte": "Google Notícias: CNE",
@@ -45,99 +47,85 @@
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 26
+   "itens": 23
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 70
+   "itens": 91
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 100
+   "itens": 93
   },
   {
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 2
+   "itens": 3
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 6
+   "itens": 5
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 8
+   "itens": 9
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 5
   },
   {
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 17
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 15
   },
   {
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 3
   },
   {
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 3
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 2
   },
   {
    "fonte": "DOU: Carga horária a distância",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
+   "ok": true,
+   "itens": 0
   },
   {
    "fonte": "DOU: PUC Minas citada",
    "instituicao": "DOU",
-   "ok": false,
-   "erro": "estrutura da página do DOU mudou (bloco de dados não encontrado)",
-   "falhando_desde": "2026-11-25T08:47:22+00:00"
-  },
-  {
-   "fonte": "DOU (alternativa via Google Notícias)",
-   "instituicao": "DOU (alternativa)",
    "ok": true,
-   "itens": 93
+   "itens": 1
   }
  ]
 }
