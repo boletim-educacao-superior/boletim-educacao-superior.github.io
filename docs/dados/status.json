@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-27T14:30:04+00:00",
- "novos_nesta_execucao": 2,
+ "ultima_execucao": "2026-12-28T08:47:24+00:00",
+ "novos_nesta_execucao": 1,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 6506,
- "analisadas": 401,
+ "total_no_painel": 6507,
+ "analisadas": 359,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -39,31 +39,31 @@
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 35
+   "itens": 37
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 19
+   "itens": 15
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 100
+   "itens": 97
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 88
+   "itens": 72
   },
   {
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 3
+   "itens": 2
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
@@ -75,7 +75,7 @@
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 5
+   "itens": 6
   },
   {
    "fonte": "DOU: Educação a distância",
@@ -87,13 +87,13 @@
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 16
+   "itens": 2
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 15
+   "itens": 9
   },
   {
    "fonte": "DOU: ENADE",
@@ -105,7 +105,7 @@
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 2
+   "itens": 1
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
