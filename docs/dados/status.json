@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2026-12-29T08:47:29+00:00",
- "novos_nesta_execucao": 9,
+ "ultima_execucao": "2026-12-29T14:47:26+00:00",
+ "novos_nesta_execucao": 6,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 6522,
- "analisadas": 325,
+ "total_no_painel": 6528,
+ "analisadas": 339,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -39,37 +39,37 @@
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 29
+   "itens": 28
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 11
+   "itens": 8
   },
   {
    "fonte": "Google Notícias: SEMESP",
    "instituicao": "SEMESP",
    "ok": true,
-   "itens": 90
+   "itens": 94
   },
   {
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 70
+   "itens": 82
   },
   {
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 2
+   "itens": 3
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 4
+   "itens": 5
   },
   {
    "fonte": "Google Notícias: CEE-MG",
