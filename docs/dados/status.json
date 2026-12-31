@@ -1,10 +1,12 @@
 {
- "ultima_execucao": "2026-12-30T15:03:55+00:00",
- "novos_nesta_execucao": 0,
- "urgentes_novos": 0,
- "alertas_enviados_por": [],
- "total_no_painel": 6557,
- "analisadas": 336,
+ "ultima_execucao": "2026-12-31T08:47:24+00:00",
+ "novos_nesta_execucao": 20,
+ "urgentes_novos": 1,
+ "alertas_enviados_por": [
+  "github"
+ ],
+ "total_no_painel": 6577,
+ "analisadas": 343,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -33,19 +35,19 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 2
+   "itens": 4
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 18
+   "itens": 19
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 7
+   "itens": 9
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -57,43 +59,43 @@
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 90
+   "itens": 93
   },
   {
    "fonte": "Google Notícias: ABED",
    "instituicao": "ABED",
    "ok": true,
-   "itens": 2
+   "itens": 1
   },
   {
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 6
+   "itens": 4
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 6
+   "itens": 5
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 1
+   "itens": 0
   },
   {
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 2
+   "itens": 3
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 1
+   "itens": 2
   },
   {
    "fonte": "DOU: ENADE",
@@ -105,13 +107,13 @@
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 0
+   "itens": 1
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
    "instituicao": "DOU",
    "ok": true,
-   "itens": 0
+   "itens": 1
   },
   {
    "fonte": "DOU: Carga horária a distância",
