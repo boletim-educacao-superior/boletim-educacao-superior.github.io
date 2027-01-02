@@ -1,10 +1,10 @@
 {
- "ultima_execucao": "2027-01-01T15:47:55+00:00",
- "novos_nesta_execucao": 1,
+ "ultima_execucao": "2027-01-02T08:47:46+00:00",
+ "novos_nesta_execucao": 12,
  "urgentes_novos": 0,
  "alertas_enviados_por": [],
- "total_no_painel": 6617,
- "analisadas": 340,
+ "total_no_painel": 6629,
+ "analisadas": 382,
  "agenda": {
   "descricao": "Todos os dias, às 4h17 e 10h17",
   "horas": [
@@ -33,19 +33,19 @@
    "fonte": "Google Notícias: INEP",
    "instituicao": "INEP",
    "ok": true,
-   "itens": 5
+   "itens": 9
   },
   {
    "fonte": "Google Notícias: CNE",
    "instituicao": "CNE",
    "ok": true,
-   "itens": 22
+   "itens": 24
   },
   {
    "fonte": "Google Notícias: CAPES",
    "instituicao": "CAPES",
    "ok": true,
-   "itens": 12
+   "itens": 14
   },
   {
    "fonte": "Google Notícias: SEMESP",
@@ -57,7 +57,7 @@
    "fonte": "Google Notícias: ABMES",
    "instituicao": "ABMES",
    "ok": true,
-   "itens": 81
+   "itens": 80
   },
   {
    "fonte": "Google Notícias: ABED",
@@ -69,61 +69,75 @@
    "fonte": "Google Notícias: FAPEMIG",
    "instituicao": "FAPEMIG",
    "ok": true,
-   "itens": 5
+   "itens": 6
   },
   {
    "fonte": "Google Notícias: CEE-MG",
    "instituicao": "CEE-MG",
    "ok": true,
-   "itens": 6
+   "itens": 5
   },
   {
    "fonte": "DOU: Educação a distância",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 0
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22educa%C3%A7%C3%A3o+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: SERES (regulação)",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 3
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Secretaria+de+Regula%C3%A7%C3%A3o+e+Supervis%C3%A3o+da+Educa%C3%A7%C3%A3o+Superior%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: CNE",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 2
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Conselho+Nacional+de+Educa%C3%A7%C3%A3o%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: ENADE",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 1
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Exame+Nacional+de+Desempenho+dos+Estudantes%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: DCNs",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 1
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Diretrizes+Curriculares+Nacionais%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: Censo da Educação Superior",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 1
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Censo+da+Educa%C3%A7%C3%A3o+Superior%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: Carga horária a distância",
    "instituicao": "DOU",
-   "ok": true,
-   "itens": 0
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22carga+hor%C3%A1ria+a+dist%C3%A2ncia%22&s=do1&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
   },
   {
    "fonte": "DOU: PUC Minas citada",
    "instituicao": "DOU",
+   "ok": false,
+   "erro": "falha ao baixar https://www.in.gov.br/consulta/-/buscar/dou?q=%22Pontif%C3%ADcia+Universidade+Cat%C3%B3lica+de+Minas+Gerais%22&s=todos&sortType=1&exactDate=semana: HTTP Error 502: Bad Gateway",
+   "falhando_desde": "2027-01-02T08:47:46+00:00"
+  },
+  {
+   "fonte": "DOU (alternativa via Google Notícias)",
+   "instituicao": "DOU (alternativa)",
    "ok": true,
-   "itens": 0
+   "itens": 43
   }
  ]
 }
